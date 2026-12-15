@@ -363,6 +363,12 @@ function plot(svg,o){
     lect.innerHTML=g;
   };
 }
+/* questions : rétroaction immédiate */
+function questions(el,qs){
+  el.innerHTML=qs.map((q,i)=>`<div class="qz" data-q="${i}"><p>${q.q}</p><div class="opts">${q.o.map((t,k)=>`<button data-k="${k}">${t}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.qz'),q=qs[+d.dataset.q],k=+b.dataset.k,f=d.querySelector('.fb');
+    for(const x of d.querySelectorAll('button'))x.classList.remove('ok','bad');b.classList.add(k===q.ok?'ok':'bad');f.hidden=false;f.innerHTML=k===q.ok?'<b>Exact.</b> '+q.e:'<b>Pas tout à fait.</b> '+(q.i||'Essayez avec le simulateur, puis répondez de nouveau.')});
+}
 /* ---- page ---- */
 function page(o){
   const D={},S={};
@@ -385,10 +391,7 @@ function page(o){
   <div><h2>Vérifiez votre intuition</h2><div id="quiz"></div>
   <details><summary>À explorer</summary><ul>${o.explorer.map(q=>`<li>${q}</li>`).join('')}</ul></details>
   <details><summary>Hypothèses du modèle</summary><ul>${o.hypo.map(q=>`<li>${q}</li>`).join('')}</ul></details></div></div></section>`;
-  /* questions : rétroaction immédiate */
-  $('quiz').innerHTML=o.quiz.map((q,i)=>`<div class="qz" data-q="${i}"><p>${q.q}</p><div class="opts">${q.o.map((t,k)=>`<button data-k="${k}">${t}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
-  $('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.qz'),q=o.quiz[+d.dataset.q],k=+b.dataset.k,f=d.querySelector('.fb');
-    for(const x of d.querySelectorAll('button'))x.classList.remove('ok','bad');b.classList.add(k===q.ok?'ok':'bad');f.hidden=false;f.innerHTML=k===q.ok?'<b>Exact.</b> '+q.e:'<b>Pas tout à fait.</b> '+(q.i||'Essayez avec le simulateur, puis répondez de nouveau.')});
+  questions($('quiz'),o.quiz);
   let c,att=0;
   function graph(){const g=o.chart(c,S);if(!g)return;if(g.titre)$('ct').innerHTML=g.titre;
     $('leg').innerHTML=(g.s||[]).filter(q=>q.n).map(q=>`<span><i style="${q.pts?`width:10px;height:10px;border-radius:50%;border:2px solid ${q.c};background:${q.creux?'transparent':q.c}`:`border-top:3px ${q.d?'dashed':'solid'} ${q.c}`}"></i><span>${q.n}</span></span>`).join('');
@@ -448,8 +451,8 @@ const tuiles=q=>`<div class="stats" style="grid-template-columns:repeat(${q.leng
 /* azimut : 0° = nord, sens horaire ; vecteur (est, nord) */
 const azim=(u,v)=>(Math.atan2(u,v)*180/Math.PI+360)%360,ecartAz=(a,b)=>{const d=Math.abs(a-b)%360;return d>180?360-d:d};
 const CARD=['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'],card=a=>CARD[Math.round(a/45)%8];
-/* espaces insécables devant ? : ; ! et autour de « = nombre » */
-const insec=s=>s.replace(/ ([?:;!])/g,'\u00a0$1').replace(/ = (?=[\d−])/g,'\u00a0=\u00a0');
+/* espaces insécables entre un nombre et son unité, devant ? : ; ! et autour de « = nombre » */
+const insec=s=>s.replace(/(\d) (?=(?:%|°|\d{3}(?!\d)|(?:m|cm|mm|km|g|L|ha|an)(?![a-zà-ÿ])))/g,'$1\u00a0').replace(/ ([?:;!])/g,'\u00a0$1').replace(/ = (?=[\d−])/g,'\u00a0=\u00a0');
 function parcours(o){
   const S=o.S,n=o.etapes.length,ctx={mode:location.hash==='#libre'?'l':'g',k:0,fait:Array(n).fill(null),S},ess=Array(n).fill(0),rep=Array(n).fill(null),msg=Array(n).fill('');
   document.head.insertAdjacentHTML('beforeend',`<style>
@@ -457,6 +460,7 @@ function parcours(o){
 .steps{display:grid;grid-template-columns:repeat(${n+1},minmax(0,1fr));gap:6px;margin-bottom:14px}
 .steps button{min-height:44px;font-size:14px;line-height:1.15;padding:4px 6px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#bas:not(:empty)+#zg{margin-top:30px}
 #pan h2{margin:0 0 8px}#pan p{margin:0 0 12px}
 .chp{display:grid;grid-template-columns:1fr 92px 34px;gap:8px;align-items:center;margin-bottom:10px}
 .chp label{font-weight:600}
@@ -471,7 +475,8 @@ function parcours(o){
   <nav class="steps" id="steps" aria-label="Étapes"></nav>
   <div class="lab"><div><div class="fig"><svg id="fig" viewBox="0 0 800 ${o.fh}" role="img" aria-label="${o.aria}"></svg></div><div id="sous"></div></div><aside id="pan" aria-label="Consigne et réglages"></aside></div></div></section>
   <section class="band" style="border-top:1px solid var(--line)"><div class="in lower"><div id="gauche"><div id="bas"></div><div id="zg"><h2 id="ct"></h2><div class="leg" id="leg"></div><svg id="chart" role="img" aria-label="Graphique"></svg><p class="note" id="gn"></p></div></div>
-  <div><details open><summary>À explorer</summary><ul>${o.explorer.map(q=>`<li>${insec(q)}</li>`).join('')}</ul></details><details><summary>Hypothèses du modèle</summary><ul>${o.hypo.map(q=>`<li>${insec(q)}</li>`).join('')}</ul></details></div></div></section>`;
+  <div><div id="zq"><h2>Vérifiez votre intuition</h2><div id="quiz"></div></div><details open><summary>À explorer</summary><ul>${o.explorer.map(q=>`<li>${insec(q)}</li>`).join('')}</ul></details><details><summary>Hypothèses du modèle</summary><ul>${o.hypo.map(q=>`<li>${insec(q)}</li>`).join('')}</ul></details></div></div></section>`;
+  if(o.quiz)questions($('quiz'),o.quiz);
   function sorties(){for(const q of document.querySelectorAll('#pan [data-o]'))q.innerHTML=o.f[q.dataset.o](lireS(S,q.dataset.o),S);
     for(const q of document.querySelectorAll('#pan [data-s]'))if(document.activeElement!==q)q.value=lireS(S,q.dataset.s)}
   let att=0;
@@ -481,7 +486,7 @@ function parcours(o){
   const prog=()=>{if(!att)att=requestAnimationFrame(dessin)};
   function panneau(){
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===ctx.mode)));
-    $('steps').hidden=ctx.mode==='l';
+    $('steps').hidden=ctx.mode==='l';$('zq').hidden=!o.quiz||ctx.mode!=='l';
     $('steps').innerHTML=[...o.etapes.map(e=>e.nm),'Bilan'].map((t,i)=>`<button data-i="${i}"${i===ctx.k?' aria-current="step"':''} class="${ctx.fait[i]?'done':''}">${i+1}. ${t}</button>`).join('');
     const p=$('pan');
     if(ctx.mode==='l'){p.innerHTML=insec(o.libre(S));return}
@@ -534,6 +539,38 @@ const aretes=t=>[...new Set(t.flatMap(([a,b,c])=>[[a,b],[a,c],[b,c]].map(q=>q.jo
 const piez=(x,y,c='var(--ink)',r=6.5)=>C(x,y,r,'var(--bg)',`stroke="${c}" stroke-width="2"`)+C(x,y,2,c);
 const nord=(x,y)=>R(x-17,y,34,46,'var(--bg)','rx="4"')+P(`M${x} ${y+6}l7 26l-7 -6l-7 6z`,'var(--ink)','var(--ink)',1)+P(`M${x} ${y+6}l-7 26l7 -6z`,'var(--bg)','var(--ink)',1)+T(x,y+43,'N',{a:'middle',b:1,s:12});
 const echelle=(x,y,w,t)=>R(x-7,y-25,w+14,31,'var(--bg)','rx="4"')+L(x,y,x+w,y,'var(--ink)',3)+T(x+w/2,y-8,t,{a:'middle',s:13});
+/* ---- réponses numériques : q = [{k, nm, v, t, pc, p:[[valeur piège, message]], i}] ; t = tolérance relative, pc = réponse en % ---- */
+const repN=(S,q)=>{const m=[];for(const z of q){const v=lireS(S,z.k),p=(r,t)=>Math.abs(v-r)<=Math.abs(r)*t+1e-12;
+    if(v===null){m.push(`${z.nm} : entrez une valeur.`);continue}if(p(z.v,z.t||.02))continue;
+    const w=(z.p||[]).find(w=>p(w[0],.015));m.push(`${z.nm} : `+(w?w[1]:z.pc&&p(z.v/100,.03)?'donnez le résultat en %.':z.i))}
+  return m.length?{ok:false,m:`<b>À revoir.</b><ul>${m.map(t=>`<li>${insec(t)}</li>`).join('')}</ul>`}:{ok:true}};
+const etapeN=(nm,q,ch,e)=>({nm,q,html:S=>ch.map(z=>champ(S,z.k,z.nm,z.u)).join(''),verif:S=>repN(S,ch),sol(S){for(const z of ch)ecrS(S,z.k,z.sol??z.v)},e});
+/* ---- classement : li = [[clé, nom]], op = [[valeur, texte]], bon = {clé: valeur}, ind = {clé: indice} ---- */
+const etapeC=(nm,q,li,op,bon,ind,e)=>({nm,q,html:S=>li.map(([k,n])=>segm(S,k,n,op)).join(''),
+  verif(S){const m=li.filter(([k])=>lireS(S,k)!==bon[k]).map(([k,n])=>`<li>${insec(`${n} : ${lireS(S,k)?ind[k]:'choisissez une réponse.'}`)}</li>`);return m.length?{ok:false,m:`<b>À revoir.</b><ul>${m.join('')}</ul>`}:{ok:true}},
+  sol(S){for(const k in bon)ecrS(S,k,bon[k])},e});
+/* ---- passerelle : un simulateur écrit pour page(o) devient le mode libre, g ajoute l'exercice guidé.
+   g = {init()->S.g, f, etapes, bilan, fig(ctx), sous(ctx), bas(ctx), graph(ctx), actif(ctx), geste(t,x,y,ctx), act}.
+   Contrôles repris : curseurs, pastilles (chips) et choix (seg). Les questions de o.quiz restent dans le mode libre. ---- */
+function pageGuidee(o,g){
+  const l={};for(const c of o.ctrls)if(c.id)l[c.id]=c.val;Object.assign(l,structuredClone(o.etat||{}));
+  const S={g:g.init(),l},f={...g.f};for(const c of o.ctrls)if(c.id&&c.f)f['l.'+c.id]=v=>c.f(v,S.l);
+  const actifs=q=>Object.keys(q).every(k=>S.l[k]===q[k]);
+  parcours({fh:o.fh||440,aria:o.aria,S,f,etapes:g.etapes,bilan:g.bilan,explorer:o.explorer,hypo:o.hypo,quiz:o.quiz,
+    zero(S){S.g=g.init()},
+    libre:S=>o.ctrls.filter(c=>!c.si||c.si(S.l)).map(c=>{const i=o.ctrls.indexOf(c);
+      if(c.chips)return `<div class="ctl">${c.lab?`<label>${c.lab}</label><span></span>`:''}<div class="chips">${c.chips.map((q,k)=>`<button data-act="puce" data-i="${i}" data-k="${k}" aria-pressed="${actifs(q[1])}">${q[0]}</button>`).join('')}</div>${c.note?`<small>${c.note}</small>`:''}</div>`;
+      return c.seg?segm(S,'l.'+c.id,c.lab,c.seg,c.col):curs(S,'l.'+c.id,c.lab,c.min,c.max,c.step,c.note)}).join(''),
+    act:{...g.act,puce(S,x,b){Object.assign(S.l,o.ctrls[+b.dataset.i].chips[+b.dataset.k][1])}},
+    change(x){if(x.mode==='l')for(const b of document.querySelectorAll('#pan [data-act=puce]'))b.setAttribute('aria-pressed',String(actifs(o.ctrls[+b.dataset.i].chips[+b.dataset.k][1])))},
+    actif:x=>x.mode==='l'?!!o.clic:!!(g.actif&&g.actif(x)),
+    geste(t,x,y,q){if(q.mode!=='l')return g.geste(t,x,y,q);if(t!=='u')o.clic(x,y,S.l);return false},
+    fig:x=>x.mode==='l'?o.fig(o.calc(S.l),S.l):g.fig(x),
+    sous(x){if(x.mode!=='l')return g.sous(x);const c=o.calc(S.l);
+      return tuiles(o.stats.map((s,i)=>[s[0],c.stats[i][0],c.stats[i][1],s[1]]))+(o.aide?`<p class="note">${o.aide}</p>`:'')+(c.msgs||[]).filter(Boolean).map(q=>`<div class="re${q[1]?' '+q[1]:''}">${insec(q[0])}</div>`).join('')+`<div class="eq">${(c.eqs||[]).map(q=>`<div>${q}</div>`).join('')}</div>`},
+    bas:x=>x.mode!=='l'&&g.bas?g.bas(x):'',
+    graph(x){if(x.mode!=='l')return g.graph?g.graph(x):null;return{titre:o.gtitre,note:o.gnote,...o.chart(o.calc(S.l),S.l)}}});
+}
 /* plan de 600 m sur 400 m */
 const E=1.2,ex=p=>[40+p[0]*E,16+(400-p[1])*E],me=(x,y)=>[clamp((x-40)/E,10,590),clamp(400-(y-16)/E,10,390)];
 /* exercice guidé : terrain, hauteur de la margelle, profondeur de l'eau sous la margelle */

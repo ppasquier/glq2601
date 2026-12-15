@@ -363,6 +363,12 @@ function plot(svg,o){
     lect.innerHTML=g;
   };
 }
+/* questions : rétroaction immédiate */
+function questions(el,qs){
+  el.innerHTML=qs.map((q,i)=>`<div class="qz" data-q="${i}"><p>${q.q}</p><div class="opts">${q.o.map((t,k)=>`<button data-k="${k}">${t}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.qz'),q=qs[+d.dataset.q],k=+b.dataset.k,f=d.querySelector('.fb');
+    for(const x of d.querySelectorAll('button'))x.classList.remove('ok','bad');b.classList.add(k===q.ok?'ok':'bad');f.hidden=false;f.innerHTML=k===q.ok?'<b>Exact.</b> '+q.e:'<b>Pas tout à fait.</b> '+(q.i||'Essayez avec le simulateur, puis répondez de nouveau.')});
+}
 /* ---- page ---- */
 function page(o){
   const D={},S={};
@@ -385,10 +391,7 @@ function page(o){
   <div><h2>Vérifiez votre intuition</h2><div id="quiz"></div>
   <details><summary>À explorer</summary><ul>${o.explorer.map(q=>`<li>${q}</li>`).join('')}</ul></details>
   <details><summary>Hypothèses du modèle</summary><ul>${o.hypo.map(q=>`<li>${q}</li>`).join('')}</ul></details></div></div></section>`;
-  /* questions : rétroaction immédiate */
-  $('quiz').innerHTML=o.quiz.map((q,i)=>`<div class="qz" data-q="${i}"><p>${q.q}</p><div class="opts">${q.o.map((t,k)=>`<button data-k="${k}">${t}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('');
-  $('quiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.qz'),q=o.quiz[+d.dataset.q],k=+b.dataset.k,f=d.querySelector('.fb');
-    for(const x of d.querySelectorAll('button'))x.classList.remove('ok','bad');b.classList.add(k===q.ok?'ok':'bad');f.hidden=false;f.innerHTML=k===q.ok?'<b>Exact.</b> '+q.e:'<b>Pas tout à fait.</b> '+(q.i||'Essayez avec le simulateur, puis répondez de nouveau.')});
+  questions($('quiz'),o.quiz);
   let c,att=0;
   function graph(){const g=o.chart(c,S);if(!g)return;if(g.titre)$('ct').innerHTML=g.titre;
     $('leg').innerHTML=(g.s||[]).filter(q=>q.n).map(q=>`<span><i style="${q.pts?`width:10px;height:10px;border-radius:50%;border:2px solid ${q.c};background:${q.creux?'transparent':q.c}`:`border-top:3px ${q.d?'dashed':'solid'} ${q.c}`}"></i><span>${q.n}</span></span>`).join('');
