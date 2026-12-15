@@ -271,7 +271,9 @@ function lisse(p,ferme){
   let s='M'+f(p[0]);for(let i=1;i<n-1;i++)s+='Q'+f(p[i])+' '+f(i===n-2?p[n-1]:mi(p[i],p[i+1]));return s;
 }
 /* lignes de niveau d'une grille Z[j][i] : segments chaînés puis lissés, en coordonnées d'écran (X(i,j), Y(j,i)) */
-function iso(Z,v,X,Y){
+function iso(Z,v,X,Y){return isoP(Z,v,X,Y).map(q=>{const f=q.length>3&&q.ferme;return lisse(f?q.slice(0,-1):q,f)}).join('')}
+/* mêmes lignes, en listes de points ; une ligne fermée répète son premier point et porte .ferme */
+function isoP(Z,v,X,Y){
   const ny=Z.length,nx=Z[0].length,pt=new Map(),li=new Map();
   const pose=(k,x,y)=>{if(!pt.has(k)){pt.set(k,[X(x,y),Y(y,x)]);li.set(k,[])}return k};
   for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
@@ -284,10 +286,10 @@ function iso(Z,v,X,Y){
     if((a<v)!==(d<v))q.push(pose('v'+i+','+j,i,j+(v-a)/(d-a)));
     for(let k=0;k+1<q.length;k+=2){li.get(q[k]).push(q[k+1]);li.get(q[k+1]).push(q[k])}
   }
-  const vu=new Set();let s='';
+  const vu=new Set(),s=[];
   const suit=k0=>{const q=[];let k=k0;while(k!==undefined&&!vu.has(k)){vu.add(k);q.push(pt.get(k));k=li.get(k).find(z=>!vu.has(z))}return q};
-  for(const[k,w]of li)if(w.length===1&&!vu.has(k))s+=lisse(suit(k));
-  for(const k of li.keys())if(!vu.has(k)){const q=suit(k);s+=lisse(q,q.length>3)}
+  for(const[k,w]of li)if(w.length===1&&!vu.has(k))s.push(suit(k));
+  for(const k of li.keys())if(!vu.has(k)){const q=suit(k);if(q.length>3){q.push(q[0].slice());q.ferme=true}s.push(q)}
   return s;
 }
 /* position d'étiquette : premier croisement de v sur la ligne j de Z */
@@ -459,7 +461,7 @@ page({
     const cj=ds*Math.log10(rt*S.rap),q=S.g?essaiR(S.g):null;
     const rms=q?Math.sqrt(q.p.reduce((a,p)=>{const tq2=q.tp/24/(p[0]-1);return a+(sRes(S.Q,T,s,Sp,.15,q.tp/24,q.tp/24+tq2)-p[1])**2},0)/q.p.length):null,rel=q?rms/Math.max(...q.p.map(p=>p[1])):1;
     return{T,s,Sp,tp,tq,t,r,sp,sr,ds,rt,up,tv,cj,q,rms,rel,
-      stats:[[fix(sr)+' m',`u’ = ${sci(up,2)}`],[loc(rt,3),`t = ${hres(t)}, t’ = ${hres(tq)}`],[fix(ds)+' m','T = 2,3Q/(4πΔs’)'],[fix(clamp((1-sr/sp)*100,-99,100),0)+' %','du rabattement à l’arrêt']],
+      stats:[[fix(sr)+' m',`u’ = ${sci(up,2)}`],[loc(rt,3),`t = ${hres(t)}, t’ = ${hres(tq)}`],[fix(ds)+' m','T = 2,3Q/(4πΔs’)'],[sp>1e-9?fix(clamp((1-sr/sp)*100,-99,100),0)+' %':'—','du rabattement à l’arrêt']],
       eqs:[`s’ = Q/(4πT) · [W(u) − W(u’)] = <em>${fix(S.Q/(4*Math.PI*T),3)} × [${fix(W(r*r*s/(4*T*t)))} − ${fix(W(up))}] = ${fix(sr)} m</em>`,
         `Cooper-Jacob : s’ ≈ 2,3Q/(4πT) · log(t/t’) = <em>${fix(ds)} × log(${loc(rt,3)})${S.rap<1?` + ${fix(ds)} × log(${fix(S.rap)})`:''} = ${fix(cj)} m</em>`,
         `T = 2,3Q / (4π Δs’) = <em>2,3 × ${S.Q} / (4π × ${fix(ds)}) = ${sci(T)} m²/j</em>`,
