@@ -410,14 +410,14 @@ gr.addEventListener('pointerdown',e=>{
   if(mode==1&&cur==3){ans.tpClick=t;stepAnswer();return}
   const hx=geo.X(85),hy=geo.Yl(LN.bA+LN.m*85);
   if(Math.hypot(px-hx,py-hy)<22)drag={k:'m'};
-  else{const dA=Math.abs(py-geo.Yl(LN.bA+LN.m*t)),dB=Math.abs(py-geo.Yl(LN.bB+LN.m*t));const k=dA<dB?'bA':'bB';if(Math.min(dA,dB)<28)drag={k,l0:geo.Lg(py),b0:L[k]}}
+  else{const dA=Math.abs(py-geo.Yl(LN.bA+LN.m*t)),dB=Math.abs(py-geo.Yl(LN.bB+LN.m*t));const k=dA<dB?'bA':'bB';if(Math.min(dA,dB)<28)drag={k,l0:geo.Lg(py),b0:LN[k]}}
   if(drag){gr.setPointerCapture(e.pointerId);gr.style.cursor='grabbing'}
 });
 gr.addEventListener('pointermove',e=>{if(!drag)return;const r=gr.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
   if(drag.k=='m'){const t=Math.max(30,geo.T(px)),l=geo.Lg(py);LN.m=Math.min(-1/400,Math.max(-1/8,(l-LN.bA)/t))}
   else LN[drag.k]=drag.b0+geo.Lg(py)-drag.l0;
   refresh()});
-gr.addEventListener('pointerup',()=>{drag=null;gr.style.cursor='grab'});
+for(const ev of['pointerup','pointercancel'])gr.addEventListener(ev,()=>{drag=null;gr.style.cursor='grab'});
 
 /* bloc 1 */
 const STEPS=[
