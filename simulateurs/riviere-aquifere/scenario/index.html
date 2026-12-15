@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rivière et aquifère pendant une crue</title>
+<link rel="canonical" href="https://ppasquier.github.io/glq2601/simulateurs/riviere-aquifere/scenario/">
 <meta name="claude:search" content="Lecteur de scénario interactif : une crue de 30 jours vue en coupe sur une rive de rivière, avec trois piézomètres, la nappe, l'eau emmagasinée et la flèche du débit de base, synchronisée avec l'hydrogramme. On glisse le curseur de temps ou on lance la lecture, on choisit l'averse et le matériau de l'aquifère, on garde des courbes pour comparer, et quatre questions guident l'exploration. Rivière effluente et influente, bank storage, récession.">
 <link rel="stylesheet" href="../../../commun/polices/polices.css">
 <style>
@@ -548,6 +549,7 @@ ui();run();setMode(location.hash=='#exploration'?2:1);
 let roW=0;const ro=new ResizeObserver(()=>{const w=$('sec').clientWidth+'/'+hyd.clientWidth+'/'+hyd.clientHeight;if(w!==roW){roW=w;requestAnimationFrame(refresh)}});ro.observe($('sec'));ro.observe(hyd);
 }
 </script>
-<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée · Chapitre 1</span><span>Polytechnique Montréal · Hiver 2027</span></div></footer>
+<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée · Chapitre 1</span><span>Polytechnique Montréal · Hiver 2027</span><span style="flex-basis:100%">Ce site mesure sa fréquentation de façon anonyme, sans témoins (GoatCounter).</span></div></footer>
+<script data-goatcounter="https://glq2601.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

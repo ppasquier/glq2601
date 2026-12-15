@@ -23,6 +23,7 @@ h3{font:600 19px/1.2 var(--fTitre);font-stretch:condensed;margin:0 0 4px;color:v
 .plan.compact li{padding:6px 0}.plan.compact .no{font-size:18px}.plan.compact .t{font-size:17px}
 
 /* Cartes */
+.groupe{font-size:22px;margin:30px 0 12px}.sous+.groupe{margin-top:0}
 .cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .carte{display:flex;flex-direction:column;gap:8px;background:var(--panel);border-radius:8px;padding:16px 18px;color:var(--ink);text-decoration:none}
 a.carte:hover{background:var(--secT,var(--waterL))}

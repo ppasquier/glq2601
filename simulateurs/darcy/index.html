@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perméamètre de Darcy</title>
+<link rel="canonical" href="https://ppasquier.github.io/glq2601/simulateurs/darcy/">
+<meta name="claude:search" content="Simulateur interactif de la loi de Darcy : une colonne de sable inclinée entre deux piézomètres ou verticale comme un perméamètre à charge constante, avec des grains et des molécules d'eau qui les contournent, avec charges, élévations z et charges de pression p/γ par rapport à un plan de référence. On règle la conductivité hydraulique, les charges, la longueur, la section, l'inclinaison et la porosité effective, et le débit, le flux de Darcy et la vitesse réelle moyenne se mettent à jour en direct. Particules d'eau animées et graphique débit en fonction du gradient. Outil pédagogique d'hydrogéologie.">
+<link rel="stylesheet" href="../../commun/polices/polices.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#13202b,#e6edf2);--mut:light-dark(#56636e,#9db0bf);
+--line:light-dark(#d7dee4,#2a3a48);--panel:light-dark(#f3f6f8,#15212d);
+--water:light-dark(#2f7fc1,#4c9de2);--waterL:light-dark(#cfe5f7,#1b3c59);--dot:light-dark(#0b3f72,#d8ecff);
+--sand:light-dark(#efdcb2,#6f5a35);--grain:light-dark(#9c7a43,#c7a265);--acc:light-dark(#c8321e,#ff7a5c);
+--band:light-dark(#0c3d66,#0a2a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fTexte);overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header small{display:block;color:#b9d2e8;font-size:15px;margin-bottom:4px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 var(--fTitre);margin:0 0 8px}
+header p{margin:0;max-width:62ch;color:#d4e4f2}
+h2{font:600 clamp(22px,3vw,28px)/1.15 var(--fTitre);margin:0 0 10px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.fig{background:var(--bg)}
+#fig{width:100%;height:auto;display:block}
+#fig text,#chart text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+[hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--bg);padding:8px 12px}
+.stat b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.stat span{display:block;font-size:clamp(17px,2.2vw,22px);font-weight:700;line-height:1.2}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.stat.q span{color:var(--water)}
+.eq{margin:14px 0 0;font-size:15px;color:var(--mut)}
+.eq div{padding:2px 0}.eq em{font-style:normal;color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+aside{background:var(--panel);border-radius:12px;padding:16px}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;margin-bottom:14px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--water)}
+.ctl input,.ctl .chips{grid-column:1/-1}
+.ctl small{grid-column:1/-1;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--water);background:transparent}
+input[type=range]:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px var(--fTexte);min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px}
+button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+#chart{width:100%;height:280px;display:block}
+.pins{list-style:none;padding:0;margin:10px 0}
+.pins li{display:flex;gap:8px;align-items:center;font-size:15px;padding:3px 0}
+.pins i{width:22px;height:0;border-top:3px dashed;flex:none}
+.note{color:var(--mut);font-size:14px}
+.re{margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--panel);font-size:15px}
+.warn{background:light-dark(#fde8e3,#3a1d17)}
+#neg{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:15px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details li{margin:4px 0}
+@media(max-width:860px){.lab,.lower{grid-template-columns:minmax(0,1fr)}
+.fig{position:sticky;top:0;z-index:3;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:5px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- thème style C (theme\style-c.css) ---- */
+/* =====================================================================
+   GLQ2601 · Thème « style C » des simulateurs
+   Harmonisé avec les présentations (ppt 2027) et le synopsis LaTeX :
+   - police Bahnschrift (Windows) ; Barlow en secours sur Mac/Linux ;
+   - couleurs du logo Polytechnique par section (cyan, vert, orange, rouge) ;
+   - en-tête blanc : logo, carré de section numéroté, titre condensé ;
+   - cartes gris pâle ou teintées, sans bordure ni liseré.
+   Injecté à la fin de la feuille de style de chaque page par outils\harmoniser.ps1 :
+   il ne fait que redéfinir des variables et des règles existantes.
+   --sec et --secT (couleur et teinte de la section) sont fixées par page.
+   ===================================================================== */
+:root{
+--fTexte:Bahnschrift,"Barlow Semi Condensed",system-ui,sans-serif;
+--fTitre:Bahnschrift,"Barlow Condensed",sans-serif;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#262626,#ECEDEF);--mut:light-dark(#6B7280,#A3A9B1);
+--titre:light-dark(#111111,#FFFFFF);
+--line:light-dark(#E3E3E3,#2C3036);--panel:light-dark(#F2F4F7,#1B1E23);
+--water:light-dark(#0090C8,#33B8EA);--waterL:light-dark(#E5F6FD,#0E3445);
+--waterD:light-dark(#0A6F9A,#33B8EA);--surWater:light-dark(#ffffff,#0B1418);
+--store:light-dark(rgba(0,144,200,.26),rgba(51,184,234,.30));
+--dot:light-dark(#0A6F9A,#D8F1FB);
+--acc:light-dark(#E50B14,#FF5A60);--inf:light-dark(#EA4F12,#FF7A45);
+--band:light-dark(#262626,#ECEDEF);
+--ok:light-dark(#06A93C,#3BD16C);--okT:light-dark(#E6F6EC,#123A20);
+--badT:light-dark(#FDE7E8,#3D1517);--infT:light-dark(#FDEEE7,#3D2215);
+/* budget mensuel : mêmes codes que le synopsis (ETP orange, pluie cyan) */
+--etr:light-dark(#EA4F12,#FF7A45);--rech:light-dark(#06A93C,#3BD16C);--snow:light-dark(#9CCBE6,#5D88A8);
+--run:light-dark(#8A9099,#6E757E);--temp:light-dark(#E50B14,#FF5A60)}
+
+/* Bahnschrift est une police variable : largeur par font-stretch, graisse libre.
+   Le texte courant est à 350 (le 400 paraît gras à l'écran aux petites tailles). */
+*{font-stretch:semi-condensed!important}
+h1,h2,aside h3,summary,.entete .carre{font-stretch:condensed!important}
+body{font:350 16px/1.55 var(--fTexte);color:var(--ink)}
+b,strong,th,label,dt{font-weight:600}
+button{font:600 15px var(--fTexte);border-radius:6px}
+h1,h2{font-family:var(--fTitre);font-weight:600;color:var(--titre);letter-spacing:0}
+h2{font-size:clamp(22px,3vw,28px)}
+aside h3{font:600 15px var(--fTitre);letter-spacing:.02em;color:var(--mut)}
+summary{font-family:var(--fTitre);font-weight:600;font-size:17px}
+
+/* ---- En-tête (diapo de contenu du ppt) ------------------------------ */
+header.entete{background:var(--bg);color:var(--ink);padding-bottom:clamp(16px,2.4vw,28px);border-bottom:1px solid var(--line)}
+.entete .haut{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(14px,2vw,22px)}
+.entete .cours{font-size:15px;color:var(--mut)}
+.entete .logo{height:40px;width:auto;display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}}
+:root[data-theme=dark] .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}
+.entete .titre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.entete .carres{display:flex;gap:6px}
+.entete .carre{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;color:#fff;font:600 21px/1 var(--fTitre)}
+.entete h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0}
+.entete .meta{margin:10px 0 6px;color:var(--mut);font-size:15px}
+.entete p.desc{margin:0;max-width:72ch;color:var(--ink)}
+
+/* ---- Pied de page ---------------------------------------------------- */
+footer.pied{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:14px}
+footer.pied .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---- Cartes et contrôles --------------------------------------------- */
+aside{background:var(--panel);border-radius:8px}
+.fb{background:var(--secT);border-radius:8px}
+.stats{border-radius:8px}
+.state{border-radius:6px}
+.state.eff{background:var(--waterL)}
+.state.inf{background:var(--infT)}
+.warn{background:var(--badT)}
+.ctl output{color:var(--waterD)}
+input[type=range]{accent-color:var(--waterD)}
+input[type=range]:focus-visible,button:focus-visible{outline-color:var(--sec)}
+button.main{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pressed=true],.vex button[aria-pressed=true]{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+
+/* Onglets et étapes : teinte de la section, comme les cartes du ppt */
+.tabs button{border-radius:8px}
+.tabs button[aria-selected=true]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.tabs button[aria-selected=true] small{color:var(--mut)}
+.steps button[aria-current=step]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.steps button.done::before{content:"✓ ";color:var(--ok)}
+
+/* Réponses du bloc guidé */
+.opts button.ok{background:var(--okT);border-color:var(--ok)}
+.opts button.bad{background:var(--badT);border-color:var(--acc)}
+
+/* Listes de questions : numéros dans la couleur de la section (plan du ppt) */
+.qs li::marker{color:var(--sec);font-family:var(--fTitre);font-weight:600}
+
+:root{--sec:#E50B14;--secT:light-dark(#FDE7E8,color-mix(in srgb,#E50B14 22%,#121417))}
+</style>
+</head>
+<body>
+<header class="band entete"><div class="in">
+<div class="haut"><span class="cours"><a href="../../index.html" style="color:inherit;text-decoration:none">Cours GLQ2601 · Hydrogéologie appliquée</a></span><img class="logo" src="data:image/png;base64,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" alt="Polytechnique Montréal"></div>
+<div class="titre"><span class="carres"><span class="carre" style="background:#E50B14">3.4</span></span><h1>Loi de Darcy</h1></div>
+<p class="meta">Chapitre 3, section 3.4</p>
+<p class="desc">Essai de perméabilité à charge constante : faites varier la conductivité hydraulique, les charges, la longueur, la section et l'inclinaison de l'échantillon, puis observez le débit et la vitesse de l'eau.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="in lab">
+<div>
+<div class="fig">
+<svg id="fig" viewBox="0 0 800 470" role="img" aria-label="Échantillon de sable incliné entre deux piézomètres, avec plan de référence, élévations, charges de pression et particules d'eau en mouvement"><g id="stat"></g><g id="parts" clip-path="url(#cc)"></g><g id="top"></g></svg>
+<div class="stats">
+<div class="stat"><b>Gradient dh/dl</b><span id="s-i"></span><small>m/m</small></div>
+<div class="stat"><b>Flux de Darcy q</b><span id="s-q"></span><small id="s-q2"></small></div>
+<div class="stat"><b>Vitesse réelle moyenne q̄</b><span id="s-v"></span><small id="s-v2"></small></div>
+<div class="stat q"><b>Débit Q</b><span id="s-Q"></span><small id="s-Q2"></small></div>
+</div>
+</div>
+<div class="eq">
+<div>h<sub>L</sub> = h₁ − h₂ = <em id="e-hl"></em></div>
+<div>dh/dl = (h₂ − h₁) / L = <em id="e-i"></em></div>
+<div>Q = −K · A · dh/dl = <em id="e-Q"></em></div>
+<div>q = Q / A = <em id="e-q"></em></div>
+<div>q̄ = q / nₑ = <em id="e-v"></em> · temps de parcours L / q̄ : <em id="e-t"></em></div>
+<div>Vérification, essai à charge constante : K = Q·L / (A·h<sub>L</sub>) = <em id="e-k"></em></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Point</th><th>z</th><th>p/γ</th><th>h = z + p/γ</th></tr></thead>
+<tbody id="pts"></tbody></table></div>
+<div id="neg" class="warn" hidden></div>
+<div class="re" id="re"></div>
+<p class="note">Les particules avancent sur une échelle logarithmique de vitesse : leur mouvement compare les cas entre eux mais n'est pas à l'échelle réelle.</p>
+</div>
+
+<aside aria-label="Paramètres">
+<div class="seg" role="group" aria-label="Montage">
+<button id="u-i" aria-pressed="true">Colonne inclinée</button>
+<button id="u-v" aria-pressed="false">Colonne verticale</button>
+</div>
+<div class="ctl"><label for="lk">Conductivité hydraulique K</label><output id="o-lk"></output>
+<input type="range" id="lk" min="-9" max="-1" step="0.05">
+<div class="chips" id="mats"></div>
+<small>Matériaux : ordres de grandeur typiques (K et nₑ).</small></div>
+
+<div class="seg" role="group" aria-label="Ce que vous imposez">
+<button id="m-h" aria-pressed="true">Charges h₁, h₂</button>
+<button id="m-i" aria-pressed="false">Gradient</button>
+</div>
+<div class="ctl" id="c-h1"><label for="h1" id="l-h1">Charge au piézomètre P₁, h₁</label><output id="o-h1"></output>
+<input type="range" id="h1" min="0" max="3" step="0.01"></div>
+<div class="ctl" id="c-gi" hidden><label for="gi">Gradient hydraulique |dh/dl|</label><output id="o-gi"></output>
+<input type="range" id="gi" min="0" max="1.5" step="0.01"></div>
+<div class="ctl" id="c-h2"><label for="h2">Charge au piézomètre P₂, h₂</label><output id="o-h2"></output>
+<input type="range" id="h2" min="0" max="3" step="0.01"></div>
+<div class="ctl"><label for="L">Longueur L (entre P₁ et P₂)</label><output id="o-L"></output>
+<input type="range" id="L" min="0.1" max="2" step="0.01"></div>
+<div class="ctl"><label for="A">Section totale A</label><output id="o-A"></output>
+<input type="range" id="A" min="10" max="200" step="1"></div>
+<div class="ctl" id="c-th"><label for="th">Inclinaison de l'échantillon</label><output id="o-th"></output>
+<input type="range" id="th" min="-90" max="90" step="5"></div>
+<div class="ctl"><label for="n">Porosité effective nₑ</label><output id="o-n"></output>
+<input type="range" id="n" min="0.01" max="0.45" step="0.01"></div>
+<p class="note" id="vnote" hidden>Montage de la diapo 52 : l'eau monte dans l'échantillon et sort librement en haut, donc h₂ est l'élévation de la sortie.</p>
+</aside>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in lower">
+<div>
+<h2>Le débit est proportionnel au gradient</h2>
+<svg id="chart" role="img" aria-label="Graphique du débit Q en fonction du gradient hydraulique"></svg>
+</div>
+<div>
+<p>Q = K · A · |dh/dl| : la pente de la droite vaut K · A. Changez K ou A : la pente de la droite change avec eux.</p>
+<ul class="pins" id="pins"></ul>
+<details><summary>À explorer</summary><ul>
+<li>Inclinez l'échantillon sans toucher à h₁ et h₂ : le débit change-t-il ? Que deviennent z et p/γ ?</li>
+<li>Avec une inclinaison négative, P₂ est plus haut que P₁. Dans quel sens l'eau s'écoule-t-elle, et pourquoi ?</li>
+<li>Doublez L sans toucher aux charges : que deviennent dh/dl, q et Q ?</li>
+<li>Passez du sable fin au silt : de combien d'ordres de grandeur le temps de parcours change-t-il ?</li>
+<li>Passez à la colonne verticale : retrouvez K à partir de Q, L, A et h<sub>L</sub>, comme au laboratoire.</li>
+<li>Réduisez nₑ : pourquoi q̄ augmente-t-elle alors que Q ne change pas ?</li>
+</ul></details>
+<details><summary>Hypothèses du modèle</summary><ul>
+<li>Écoulement permanent, saturé et laminaire, dans un milieu homogène et isotrope.</li>
+<li>Les élévations z et les charges h sont mesurées à partir du plan de référence. On néglige v²/2g, donc h = z + p/γ, où p est la pression relative de l'eau.</li>
+<li>P₁ et P₂ sont des piézomètres latéraux placés aux extrémités de la longueur L, comme le demande la norme D2434 : les pertes de charge hors de l'échantillon ne comptent pas.</li>
+<li>q̄ = q / nₑ est la vitesse d'avancement réelle moyenne de l'eau dans les pores.</li>
+<li>Re = ρ q d₁₀ / μ, avec d₁₀ estimé par la formule simplifiée de Hazen (K en cm/s = d₁₀², d₁₀ en mm) et une eau à 20 °C (ρ = 998 kg/m³, μ = 1,00 × 10⁻³ Pa·s).</li>
+<li>Le diamètre de l'échantillon et la taille des grains sont schématiques : les grains grossissent avec K. Les longueurs et les hauteurs sont à l'échelle.</li>
+<li>Les particules d'eau suivent un écoulement potentiel autour de chaque grain : une illustration qualitative du contournement, pas une simulation de l'écoulement dans les pores.</li>
+</ul></details>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={lk:-4,h1:1.6,h2:0.9,i:0.5,L:1,A:80,th:30,n:0.25,mode:'h',setup:'i'};
+const S={...DEF};
+const MAT=[['Argile',-9,0.03],['Silt',-6.5,0.08],['Sable fin',-4.5,0.22],['Sable grossier',-3,0.27],['Gravier',-1.7,0.25]];
+const PC=['#EA4F12','#6B7280','#E50B14','#06A93C'];
+let pins=[];
+const loc=(x,d=3)=>x.toLocaleString('fr-CA',{maximumSignificantDigits:d});
+const fix=(x,d=2)=>(Math.abs(x)<0.5*10**-d?0:x).toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+function sci(x,d=3){
+  if(!isFinite(x))return '—';if(x===0)return '0';
+  let e=Math.floor(Math.log10(Math.abs(x)));
+  if(e>=-2&&e<4)return loc(x,d);
+  let m=Number((x/10**e).toPrecision(d));if(Math.abs(m)>=10){m/=10;e++}
+  return loc(m,d)+' × 10<sup>'+String(e).replace('-','−')+'</sup>';
+}
+const QU=[['m³/s',1],['L/s',1e-3],['L/min',1e-3/60],['mL/min',1e-6/60],['mL/h',1e-6/3600],['mL/jour',1e-6/86400],['µL/jour',1e-9/86400]];
+const qUnit=x=>{x=Math.abs(x);for(const u of QU)if(x>=u[1])return u;return QU[QU.length-1]};
+function dur(s){
+  if(!isFinite(s))return 'infini (pas d’écoulement)';
+  for(const[u,f]of[['an',31557600],['jour',86400],['h',3600],['min',60],['s',1]]){
+    if(s>=f){const x=s/f;return sci(x)+' '+u+(x>=2&&(u==='an'||u==='jour')?'s':'')}
+  }
+  return sci(s)+' s';
+}
+function calc(){
+  const V=S.setup==='v',K=10**S.lk,A=S.A/1e4,t=(V?-90:S.th)*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);
+  const zc=S.L/2*Math.abs(sn)+0.25,z1=zc+S.L/2*sn,z2=zc-S.L/2*sn;
+  const h2=V?z2:S.h2,h1=S.mode==='i'?h2+S.i*S.L:S.h1;
+  const hL=h1-h2,g=-hL/S.L,Q=-K*A*g,q=Q/A,v=q/S.n;
+  return{K,A,sn,cs,zc,z1,z2,h1,h2,hL,g,Q,q,v};
+}
+/* ---- figure ---- */
+const G={Lc:300,W:80,grains:[],grid:new Map(),cell:40};
+let gkey='';
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+const grainR=()=>1.6*1.32**(S.lk+9);
+function makeGrains(Lc,W){
+  const R=grainR(),r=rnd(7),gr=[],grid=new Map(),cell=G.cell,key=(i,j)=>i+','+j;
+  const target=0.5*Lc*W,lim=Math.min(40000,6000+Lc*W/(R*R)*3);let area=0;
+  for(let t=0;t<lim&&area<target;t++){
+    const a=R*(0.7+r()*0.6),x=-Lc/2+r()*Lc,y=-W/2+a*0.6+r()*(W-a*1.2);
+    const ci=Math.floor(x/cell),cj=Math.floor(y/cell);let ok=true;
+    for(let i=ci-1;i<=ci+1&&ok;i++)for(let j=cj-1;j<=cj+1&&ok;j++)for(const g of grid.get(key(i,j))||[]){if(Math.hypot(g.x-x,g.y-y)<g.a+a+Math.max(1,R*0.12)){ok=false;break}}
+    if(!ok)continue;
+    const g={x,y,a};gr.push(g);area+=Math.PI*a*a;const k=key(ci,cj);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(g);
+  }
+  G.grains=gr;G.grid=grid;
+  return gr.map(g=>`<circle cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${g.a.toFixed(1)}"/>`).join('');
+}
+function near(x,y){const c=G.cell,ci=Math.floor(x/c),cj=Math.floor(y/c),out=[];
+  for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const l=G.grid.get(i+','+j);if(l)out.push(...l)}return out}
+let grainsSvg='';
+const tri=(x,y)=>`<path d="M${x-7} ${y-11} h14 l-7 10 z" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+function dim(x,ya,yb,lab,side,col='var(--ink)'){
+  if(Math.abs(ya-yb)<6)return '';
+  const up=yb<ya,a=up?6:-6;
+  return `<line x1="${x}" x2="${x}" y1="${ya}" y2="${yb}" stroke="${col}" stroke-width="1.2"/>
+  <path d="M${x-3} ${ya-a*1.35} L${x} ${ya} L${x+3} ${ya-a*1.35} z M${x-3} ${yb+a*1.35} L${x} ${yb} L${x+3} ${yb+a*1.35} z" fill="${col}"/>
+  ${lab&&Math.abs(ya-yb)>16?`<text x="${x+(side<0?-7:7)}" y="${(ya+yb)/2+5}" text-anchor="${side<0?'end':'start'}" fill="${col}">${lab}</text>`:''}`;
+}
+const hlText=(x,y,c,anchor)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-weight="700" fill="var(--acc)">h<tspan font-size="11" dy="3">L</tspan><tspan dy="-3"> = ${fix(c.hL)} m</tspan></text>`;
+function draw(c){
+  const V=S.setup==='v',yd=420,top=26;
+  const Hmax=Math.max(1.2,c.h1,c.h2,c.z1+.3,c.z2+.3)*1.12;
+  const sc=Math.min((yd-top)/Hmax,V?1e9:430/(S.L*Math.abs(c.cs)+0.25)),y=h=>yd-h*sc;
+  const cx=V?300:400,cy=y(c.zc),half=S.L/2*sc,pad=10,Lc=2*half+2*pad,W=50+50*Math.sqrt((S.A-10)/190);
+  const x1=cx-half*c.cs,x2=cx+half*c.cs,y1=y(c.z1),y2=y(c.z2);
+  const xt1=Math.min(x1,cx-W/2-14),xt2=Math.max(x2,cx+W/2+14);
+  G.Lc=Lc;G.W=W;
+  const ang=V?-90:S.th,tf=`translate(${cx} ${cy}) rotate(${ang})`;
+  const k=Lc.toFixed(0)+'|'+W.toFixed(0)+'|'+grainR().toFixed(1);
+  if(k!==gkey){gkey=k;grainsSvg=makeGrains(Lc,W);for(const p of P)p.init=1}
+  const tube=(xp,yp,xt,h,z)=>{const wy=h>z?y(h):yp;
+    return `<path d="M${xp} ${yp} H${xt}" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M${xp} ${yp} H${xt}" stroke="var(--waterL)" stroke-width="5" stroke-linecap="round"/>
+    <rect x="${xt-3}" y="${wy}" width="6" height="${Math.max(0,yp-wy)}" fill="var(--water)"/>
+    <path d="M${xt-4.5} ${top+8} V${yp-4} M${xt+4.5} ${top+8} V${yp-4}" stroke="var(--ink)" stroke-width="1.5" fill="none"/>`};
+  const pipe=d=>`<path d="${d}" stroke="var(--ink)" stroke-width="8" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="var(--waterL)" stroke-width="4.5" fill="none" stroke-linejoin="round"/>`;
+  let hatch='';for(let x=24;x<790;x+=14)hatch+=`M${x} ${yd} l-8 10 `;
+  const dir=Math.sign(c.hL),u0=-Lc/2-40,u1=Lc/2+40;
+  const arr=u=>dir>0?`M${u-8} -5 L${u} 0 L${u-8} 5`:`M${u+8} -5 L${u} 0 L${u+8} 5`;
+  let back='',front='';
+  if(!V){
+    const dg=Math.min(xt1-36,x1-50*Math.abs(c.cs)-20),dd=Math.max(xt2+36,x2+50*Math.abs(c.cs)+20),hlx=dd+54; /* cotes hors des tuyaux d'entrée et de sortie */
+    back=`${tube(x1,y1,xt1,c.h1,c.z1)}${tube(x2,y2,xt2,c.h2,c.z2)}
+    <g transform="${tf}">${pipe(`M${u0} 0 H${-Lc/2} M${Lc/2} 0 H${u1}`)}
+     ${dir?`<path d="${arr(dir>0?u0+14:u0+4)} ${arr(dir>0?u1-2:u1-14)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`:''}</g>`;
+    front=`${dir?`<g transform="${tf}"><text x="${dir>0?u0:u1}" y="-9" text-anchor="${dir>0?'start':'end'}" font-weight="700" fill="var(--ink)">Q</text></g>`:''}
+    <circle cx="${x1}" cy="${y1}" r="3" fill="var(--ink)"/><circle cx="${x2}" cy="${y2}" r="3" fill="var(--ink)"/>
+    <text x="${xt1}" y="${top-6}" text-anchor="middle" font-weight="700" fill="var(--ink)">P₁</text>
+    <text x="${xt2}" y="${top-6}" text-anchor="middle" font-weight="700" fill="var(--ink)">P₂</text>
+    ${c.h1>c.z1?tri(xt1,y(c.h1)):''}${c.h2>c.z2?tri(xt2,y(c.h2)):''}
+    <path d="M${dg-8} ${y1} H${x1} M${dd+8} ${y2} H${x2}" stroke="var(--mut)" stroke-dasharray="3 3"/>
+    <path d="M${dg-8} ${y(c.h1)} H${hlx} M${xt2-10} ${y(c.h2)} H${hlx+8}" stroke="var(--mut)" stroke-dasharray="3 3"/>
+    ${dim(dg,yd,y1,'z₁',-1)}${c.h1>c.z1?dim(dg,y1,y(c.h1),'p₁/γ',-1):''}
+    ${dim(dd,yd,y2,'z₂',1)}${c.h2>c.z2?dim(dd,y2,y(c.h2),'p₂/γ',1):''}
+    <text x="${xt1-14}" y="${y(c.h1)-6}" text-anchor="end" font-weight="700" fill="var(--water)">h₁</text>
+    <text x="${xt2+14}" y="${y(c.h2)-6}" text-anchor="start" font-weight="700" fill="var(--water)">h₂</text>
+    ${Math.abs(c.hL)*sc>6?dim(hlx,y(c.h1),y(c.h2),'',1,'var(--acc)')+hlText(hlx+7,(y(c.h1)+y(c.h2))/2+5,c,'start'):''}`;
+  }else{
+    const yb=cy+Lc/2,yt=cy-Lc/2,tx=cx+W/2+150,tw=90,ty=y(c.h1),tb=ty+44,bx=110,yo=y(c.h2);
+    back=`${pipe(`M${cx} ${yb-4} V${yb+22} H${tx+tw/2} V${tb}`)}
+    ${pipe(`M${cx-W/2} ${yo} H${bx+70} V${yd-58}`)}
+    ${pipe(`M${tx+tw/2} ${Math.max(4,ty-60)} V${ty-20}`)}${pipe(`M${tx+tw} ${ty+4} H${tx+tw+40} V${ty+40}`)}
+    <rect x="${tx}" y="${ty}" width="${tw}" height="${tb-ty}" fill="var(--waterL)"/>
+    <path d="M${tx} ${ty-30} V${tb} H${tx+tw} V${ty-30}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>
+    <path d="M${bx} ${yd-62} V${yd-2} H${bx+110} V${yd-62}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="${bx+1}" y="${yd-26}" width="108" height="23" fill="var(--waterL)"/>`;
+    front=`${tri(tx+tw/2,ty)}
+    <text x="${tx+tw/2+10}" y="${Math.max(16,ty-44)}" font-size="13" fill="var(--mut)">Alimentation continue</text>
+    <text x="${tx+tw+46}" y="${ty+36}" font-size="13" fill="var(--mut)">Trop-plein</text>
+    <text x="${tx+tw/2}" y="${tb+18}" text-anchor="middle" font-size="13" fill="var(--mut)">Niveau constant h₁</text>
+    <text x="${bx+55}" y="${yd-70}" text-anchor="middle" font-size="13" fill="var(--mut)">Volume V en temps t</text>
+    <path d="M${tx-40} ${ty} H${tx} M${cx-W/2-6} ${yo} H${tx-26}" stroke="var(--mut)" stroke-dasharray="3 3"/>
+    ${Math.abs(c.hL)*sc>6?dim(tx-34,ty,yo,'',1,'var(--acc)')+hlText(tx-42,(ty+yo)/2+5,c,'end'):''}
+    ${dir?`<path d="${dir>0?`M${cx+W/2+68} ${yb+30} l-8 -8 l8 -8`:`M${cx+W/2+60} ${yb+30} l8 -8 l-8 -8`}" transform="translate(0 0)" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+    <text x="${bx+80}" y="${yo-10}" font-weight="700" fill="var(--ink)">Q</text>`:''}`;
+  }
+  $('stat').innerHTML=`<defs><clipPath id="cc"><rect x="${-Lc/2}" y="${-W/2}" width="${Lc}" height="${W}"/></clipPath></defs>
+  <g font-family="Source Sans 3,system-ui,sans-serif" font-size="15">
+  <path d="M20 ${yd} H790" stroke="var(--ink)" stroke-width="2"/><path d="${hatch}" stroke="var(--ink)" stroke-width="1"/>
+  <text x="${V?786:24}" y="${yd-8}" text-anchor="${V?'end':'start'}" font-size="13" fill="var(--mut)">Plan de référence (z = 0)</text>
+  ${back}
+  <g transform="${tf}">
+   <rect x="${-Lc/2}" y="${-W/2}" width="${Lc}" height="${W}" fill="var(--waterL)"/>
+   <g clip-path="url(#cc)" fill="var(--sand)" stroke="var(--grain)" stroke-width="1">${grainsSvg}</g>
+  </g></g>`;
+  $('parts').setAttribute('transform',tf);
+  $('top').innerHTML=`<g font-family="Source Sans 3,system-ui,sans-serif" font-size="15">
+  <g transform="${tf}">
+   <rect x="${-Lc/2}" y="${-W/2}" width="${Lc}" height="${W}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+   <path d="M${-Lc/2+pad} ${-W/2} V${W/2} M${Lc/2-pad} ${-W/2} V${W/2}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/>
+   <path d="M${-half} ${W/2+8} v8 M${half} ${W/2+8} v8 M${-half} ${W/2+12} H${half}" stroke="var(--ink)" stroke-width="1.2" fill="none"/>
+   <text x="0" y="${W/2+30}" text-anchor="middle" fill="var(--ink)">L = ${fix(S.L)} m</text>
+  </g>${front}</g>`;
+}
+/* ---- particles ---- */
+const NP=90,P=[],pg=$('parts');
+{for(let j=0;j<NP;j++){const el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('r','2.2');el.setAttribute('fill','var(--dot)');pg.appendChild(el);P.push({x:0,y:0,el,init:1})}}
+const pr=rnd(11);
+function spawn(p,atStart,dir){
+  for(let t=0;t<12;t++){
+    p.x=atStart?(dir>=0?-G.Lc/2:G.Lc/2):-G.Lc/2+pr()*G.Lc;p.y=-G.W/2+2+pr()*(G.W-4);
+    if(!near(p.x,p.y).some(g=>Math.hypot(g.x-p.x,g.y-p.y)<g.a+1))return;
+  }
+}
+let speed=0,last=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function step(p,ds){
+  const dir=Math.sign(ds);let vx=1,vy=0;const nb=near(p.x,p.y);
+  for(const g of nb){const dx=p.x-g.x,dy=p.y-g.y,r2=dx*dx+dy*dy,a2=g.a*g.a;
+    if(r2>9*a2)continue;const r4=r2*r2||1e-6;vx-=a2*(dx*dx-dy*dy)/r4;vy-=a2*2*dx*dy/r4}
+  let m=Math.hypot(vx,vy);
+  if(m<0.25){vy+=(pr()-.5)*0.8;m=Math.hypot(vx,vy)}
+  if(m>2.2){vx*=2.2/m;vy*=2.2/m}
+  p.x+=ds*vx;p.y+=ds*vy;
+  for(const g of nb){const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy),mn=g.a+1.2;
+    if(d<mn){const s=d||1e-3;p.x=g.x+dx/s*mn;p.y=g.y+dy/s*mn}}
+  const wl=G.W/2-2;if(p.y>wl)p.y=wl;if(p.y<-wl)p.y=-wl;
+  if(p.x>G.Lc/2||p.x<-G.Lc/2)spawn(p,true,dir);
+}
+function place(){for(const p of P){p.el.setAttribute('cx',p.x.toFixed(1));p.el.setAttribute('cy',p.y.toFixed(1))}}
+function tick(t){
+  const dt=last?Math.min((t-last)/1000,.05):0;last=t;
+  for(const p of P)if(p.init){spawn(p,false,1);p.init=0}
+  if(!still.matches&&speed){const ds=speed*dt,n=Math.ceil(Math.abs(ds)/2);for(const p of P)for(let s=0;s<n;s++)step(p,ds/n)}
+  place();requestAnimationFrame(tick);
+}
+/* ---- chart ---- */
+function niceMax(x){const e=10**Math.floor(Math.log10(x));for(const k of[1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(k*e>=x*0.9999)return k*e;return 10*e}
+function chart(c){
+  const svg=$('chart'),W=svg.clientWidth||600,H=280,m={l:64,r:18,t:18,b:46};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ia=Math.abs(c.g),imax=niceMax(Math.max(0.5,ia*1.25));
+  const qmax=Math.max(c.K*c.A*imax,...pins.map(p=>p.K*p.A*imax))||1e-15;
+  const u=qUnit(qmax),ymax=niceMax(qmax/u[1]);
+  const X=i=>m.l+i/imax*(W-m.l-m.r),Y=q=>H-m.b-Math.min(q/ymax,1.05)*(H-m.t-m.b);
+  let s='<g font-family="Source Sans 3,system-ui,sans-serif" font-size="13" fill="var(--mut)">';
+  for(let j=0;j<=5;j++){const iv=imax*j/5,qv=ymax*j/5;
+    s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(qv)}" y2="${Y(qv)}" stroke="var(--line)"/>
+    <text x="${m.l-6}" y="${Y(qv)+4}" text-anchor="end">${loc(qv)}</text>
+    <text x="${X(iv)}" y="${H-m.b+18}" text-anchor="middle">${loc(iv)}</text>`}
+  s+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" fill="var(--ink)">Gradient hydraulique |dh/dl| (m/m)</text>
+  <text transform="translate(14 ${(m.t+H-m.b)/2}) rotate(-90)" text-anchor="middle" fill="var(--ink)">Débit Q (${u[0]})</text>`;
+  pins.forEach((p,j)=>{const q=p.K*p.A*imax/u[1];
+    s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(imax)}" y2="${Y(q)}" stroke="${PC[j]}" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <text x="${X(imax)-4}" y="${Y(q)-6}" text-anchor="end" font-weight="700" fill="${PC[j]}">${'ABCD'[j]}</text>`});
+  const qc=c.K*c.A*imax/u[1],px=X(ia),py=Y(Math.abs(c.Q)/u[1]);
+  s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(imax)}" y2="${Y(qc)}" stroke="var(--water)" stroke-width="3"/>
+  <path d="M${px} ${Y(0)} V${py} H${m.l}" stroke="var(--acc)" stroke-dasharray="3 3" fill="none"/>
+  <circle cx="${px}" cy="${py}" r="6" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>
+  <text x="${px+(px>W*.7?-10:10)}" y="${py-10}" text-anchor="${px>W*.7?'end':'start'}" font-weight="700" fill="var(--acc)">|dh/dl| = ${loc(ia)} · Q = ${loc(Math.abs(c.Q)/u[1])} ${u[0]}</text></g>`;
+  svg.innerHTML=s;
+}
+function renderPins(){
+  $('pins').innerHTML=pins.map((p,j)=>`<li><i style="color:${PC[j]}"></i><span><b>${'ABCD'[j]}</b> · K = ${sci(p.K,2)} m/s · A = ${p.Acm} cm²</span></li>`).join('');
+}
+/* ---- update ---- */
+function update(){
+  const c=calc();
+  $('o-lk').innerHTML=sci(c.K,2)+' m/s';
+  $('o-h1').textContent=fix(S.h1)+' m';$('o-h2').textContent=fix(S.h2)+' m';
+  $('o-gi').textContent=fix(S.i);$('o-L').textContent=fix(S.L)+' m';
+  $('o-A').innerHTML=S.A+' cm² ('+sci(c.A)+' m²)';$('o-n').textContent=fix(S.n);
+  $('o-th').textContent=S.th+'°';
+  for(const b of document.querySelectorAll('#mats button'))b.setAttribute('aria-pressed',String(Math.abs(+b.dataset.k-S.lk)<.01));
+  const qu=qUnit(c.Q),aq=Math.abs(c.q),av=Math.abs(c.v);
+  $('s-i').innerHTML=sci(c.g);
+  $('s-q').innerHTML=sci(aq)+' m/s';$('s-q2').innerHTML=sci(aq*86400)+' m/jour';
+  $('s-v').innerHTML=sci(av)+' m/s';$('s-v2').innerHTML=sci(av*86400)+' m/jour';
+  $('s-Q').innerHTML=sci(Math.abs(c.Q)/qu[1])+' '+qu[0];$('s-Q2').innerHTML=sci(Math.abs(c.Q))+' m³/s';
+  $('e-hl').innerHTML=`${fix(c.h1)} − ${fix(c.h2)} = ${fix(c.hL)} m`;
+  $('e-i').innerHTML=`(${fix(c.h2)} − ${fix(c.h1)}) / ${fix(S.L)} = ${sci(c.g)} m/m`;
+  $('e-Q').innerHTML=`−${sci(c.K)} m/s × ${sci(c.A)} m² × (${sci(c.g)}) = ${sci(c.Q)} m³/s`;
+  $('e-q').innerHTML=`${sci(c.q)} m/s`;
+  $('e-v').innerHTML=`${sci(c.q)} / ${fix(S.n)} = ${sci(c.v)} m/s`;
+  $('e-t').innerHTML=dur(av?S.L/av:Infinity);
+  const V=S.setup==='v';$('e-k').innerHTML=c.hL?sci(c.Q*S.L/(c.A*c.hL))+' m/s':'—';
+  $('pts').innerHTML=[[V?'Entrée (bas)':'P₁',c.z1,c.h1],[V?'Sortie (haut)':'P₂',c.z2,c.h2]].map(r=>`<tr><td>${r[0]}</td><td>${fix(r[1])} m</td><td>${fix(r[2]-r[1])} m</td><td>${fix(r[2])} m</td></tr>`).join('');
+  const neg=V?[]:[c.h1<c.z1?'P₁':'',c.h2<c.z2?'P₂':''].filter(Boolean);
+  $('neg').hidden=!neg.length&&!(V&&c.hL<0);
+  $('neg').textContent=V&&c.hL<0?'Le niveau du réservoir est sous la sortie : l’eau ne monterait pas jusqu’en haut de l’échantillon. Montez h₁.':neg.length?`p/γ est négatif en ${neg.join(' et ')} : la charge est sous l'élévation du point, l'échantillon ne serait plus saturé. Augmentez la charge ou réduisez l'inclinaison.`:'';
+  const d10=Math.sqrt(c.K*100),Re=998*aq*d10/1000/1.0e-3,re=$('re');
+  re.className='re'+(Re>=1?' warn':'');
+  re.innerHTML=`Re = ρ q d₁₀ / μ ≈ ${sci(Re,2)} (d₁₀ ≈ ${sci(d10,2)} mm) : `+(Re<1?'la loi de Darcy est valide (Re &lt; 1).':Re<10?'la loi de Darcy s’écarte peu (Re &lt; 10).':'au-delà de la limite de validité de la loi de Darcy (Re ≥ 10).');
+  speed=av?Math.sign(c.v)*Math.min(Math.max(12+24*(Math.log10(av)+9),4),260):0;
+  draw(c);place();chart(c);
+}
+const KEYS=['lk','h1','h2','L','A','th','n'];
+function sync(){for(const k of KEYS)$(k).value=S[k];$('gi').value=S.i;
+  $('c-h1').hidden=S.mode!=='h';$('c-gi').hidden=S.mode!=='i';
+  $('m-h').setAttribute('aria-pressed',String(S.mode==='h'));
+  const V=S.setup==='v';$('c-h2').hidden=V;$('c-th').hidden=V;$('vnote').hidden=!V;$('l-h1').textContent=V?'Niveau constant du réservoir, h₁':'Charge au piézomètre P₁, h₁';
+  $('u-i').setAttribute('aria-pressed',String(!V));$('u-v').setAttribute('aria-pressed',String(V));$('m-i').setAttribute('aria-pressed',String(S.mode==='i'))}
+$('mats').innerHTML=MAT.map(m=>`<button data-k="${m[1]}" data-n="${m[2]}" aria-pressed="false">${m[0]}</button>`).join('');
+$('mats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lk=+b.dataset.k;S.n=+b.dataset.n;sync();update()});
+for(const k of KEYS)$(k).addEventListener('input',e=>{S[k]=+e.target.value;update()});
+$('gi').addEventListener('input',e=>{S.i=+e.target.value;update()});
+$('m-h').addEventListener('click',()=>{if(S.mode==='h')return;S.h1=Math.min(3,Math.max(0,S.h2+S.i*S.L));S.mode='h';sync();update()});
+$('m-i').addEventListener('click',()=>{if(S.mode==='i')return;S.i=Math.min(1.5,Math.max(0,(S.h1-S.h2)/S.L));S.mode='i';sync();update()});
+for(const[id,v]of[['u-i','i'],['u-v','v']])$(id).addEventListener('click',()=>{if(S.setup===v)return;S.setup=v;if(v==='v'){const c=calc();S.h1=Math.min(3,Math.max(S.h1,c.z2+0.4))}sync();update()});
+const ro=new ResizeObserver(()=>chart(calc()));ro.observe($('chart'));
+sync();update();requestAnimationFrame(tick);
+}
+</script>
+<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée · Chapitre 3</span><span>Polytechnique Montréal · Hiver 2027</span><span style="flex-basis:100%">Ce site mesure sa fréquentation de façon anonyme, sans témoins (GoatCounter).</span></div></footer>
+<script data-goatcounter="https://glq2601.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

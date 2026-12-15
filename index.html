@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GLQ2601 · Hydrogéologie appliquée</title>
+<link rel="canonical" href="https://ppasquier.github.io/glq2601/">
 <meta name="description" content="Notes de cours et simulateurs interactifs du cours GLQ2601 Hydrogéologie appliquée, Polytechnique Montréal.">
 <link rel="stylesheet" href="commun/polices/polices.css">
 <link rel="stylesheet" href="commun/style-c.css">
@@ -23,30 +24,80 @@
 <ol class="plan">
 <li><span class="no" style="color:#00B5EC">1</span><span class="t"><a href="chapitre-1/index.html">Introduction et cycle hydrologique</a></span><span class="etat">Synopsis · 3 simulateurs</span></li>
 <li><span class="no" style="color:#06A93C">2</span><span class="t"><a href="chapitre-2/index.html">Propriétés et principes</a></span><span class="etat">Synopsis · 2 simulateurs</span></li>
-<li class="avenir"><span class="no" style="color:#EA4F12">3</span><span class="t">Écoulement des eaux souterraines</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#E50B14">4</span><span class="t">Équation d'écoulement des eaux souterraines</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#00B5EC">5</span><span class="t">Systèmes hydrogéologiques</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#06A93C">6</span><span class="t">Recherche en eau souterraine</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#EA4F12">7</span><span class="t">Aménagement d'un ouvrage de captage</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#E50B14">8</span><span class="t">Hydraulique de puits et essai de pompage</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#00B5EC">9</span><span class="t">Qualité de l'eau souterraine</span><span class="etat">À venir</span></li>
-<li class="avenir"><span class="no" style="color:#06A93C">10</span><span class="t">Gestion et recharge des aquifères</span><span class="etat">À venir</span></li>
+<li class="avenir"><span class="no" style="color:#EA4F12">3</span><span class="t">Écoulement des eaux souterraines</span><span class="etat">Synopsis à venir · <a href="#simulateurs-3">3 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#E50B14">4</span><span class="t">Équation d'écoulement des eaux souterraines</span><span class="etat">Synopsis à venir · <a href="#simulateurs-4">2 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#00B5EC">5</span><span class="t">Systèmes hydrogéologiques</span><span class="etat">Synopsis à venir · <a href="#simulateurs-5">2 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#06A93C">6</span><span class="t">Recherche en eau souterraine</span><span class="etat">Synopsis à venir · <a href="#simulateurs-6">2 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#EA4F12">7</span><span class="t">Aménagement d'un ouvrage de captage</span><span class="etat">Synopsis à venir · <a href="#simulateurs-7">2 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#E50B14">8</span><span class="t">Hydraulique de puits et essai de pompage</span><span class="etat">Synopsis à venir · <a href="#simulateurs-8">6 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#00B5EC">9</span><span class="t">Qualité de l'eau souterraine</span><span class="etat">Synopsis à venir · <a href="#simulateurs-9">2 simulateurs</a></span></li>
+<li class="avenir"><span class="no" style="color:#06A93C">10</span><span class="t">Gestion et recharge des aquifères</span><span class="etat">Synopsis à venir · <a href="#simulateurs-10">2 simulateurs</a></span></li>
 </ol>
 </div></section>
 
 <section class="band"><div class="in">
 <h2>Simulateurs</h2>
 <p class="sous">Ils fonctionnent dans le navigateur, sur ordinateur, tablette ou téléphone, sans installation.</p>
+<h3 class="groupe" id="simulateurs-1">1. Introduction et cycle hydrologique</h3>
 <div class="cartes">
-<a class="carte" href="simulateurs/riviere-aquifere/scenario/index.html"><span class="badges"><span class="badge" style="background:#E50B14">1.4</span><span class="badge" style="background:#00B5EC">1.5</span></span><h3>Rivière et aquifère pendant une crue</h3><p>Une averse, une crue, puis la récession. Commencez par l'exercice guidé, puis explorez librement : la pluie, le matériau de l'aquifère et le temps sont à vous.</p><span class="lien">Explorer la crue et la nappe →</span></a>
-<a class="carte" href="simulateurs/separation-hydrogramme/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">1.5</span></span><h3>Séparation de l'hydrogramme</h3><p>Méthode du déplacement de la courbe de récession : à partir du débit d'une rivière, estimez le volume de recharge V<sub>r</sub> de l'aquifère pendant une crue, puis comparez-le à la vraie recharge.</p><span class="lien">Séparer un hydrogramme →</span></a>
-<a class="carte" href="simulateurs/budget-mensuel/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">1.5</span></span><h3>Budget hydrologique mensuel</h3><p>Mois par mois, où va la pluie et la neige d'un bassin versant ? Évapotranspiration, ruissellement, recharge de la nappe et débit de base : P − Q − Q<sub>g</sub> − E − T = ΔS (ici, aucune sortie souterraine : G = 0).</p><span class="lien">Construire le budget mois par mois →</span></a>
-<a class="carte" href="simulateurs/porosite/index.html"><span class="badges"><span class="badge" style="background:#06A93C">2.2</span></span><h3>Porosité, saturation et eau drainable</h3><p>Que contient 1 m³ de sol ? Faites varier la porosité, la saturation et la rétention, puis distinguez l'eau présente de l'eau que la gravité peut libérer.</p><span class="lien">Remplir et drainer un sol →</span></a>
-<a class="carte" href="simulateurs/types-aquiferes/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">2.7</span><span class="badge" style="background:#E50B14">2.8</span></span><h3>Nappe libre, captive ou artésienne ?</h3><p>Une coupe géologique, un puits que l'on déplace et un niveau de recharge que l'on règle : le même aquifère peut être libre, captif ou jaillissant selon l'endroit et la charge.</p><span class="lien">Déplacer le puits →</span></a>
+<a class="carte" href="simulateurs/riviere-aquifere/scenario/index.html"><span class="badges"><span class="badge" style="background:#E50B14">1.4</span><span class="badge" style="background:#00B5EC">1.5</span></span><h3>Rivière et aquifère pendant une crue</h3><p>Une averse, une crue, puis la récession. Commencez par l'exercice guidé, puis explorez librement : la pluie, le matériau de l'aquifère et le temps sont à vous.</p><span class="lien">Explorer la crue et la nappe →</span></a>
+<a class="carte" href="simulateurs/separation-hydrogramme/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">1.5</span></span><h3>Séparation de l'hydrogramme</h3><p>Méthode du déplacement de la courbe de récession : à partir du débit d'une rivière, estimez le volume de recharge V<sub>r</sub> de l'aquifère pendant une crue, puis comparez-le à la vraie recharge.</p><span class="lien">Séparer un hydrogramme →</span></a>
+<a class="carte" href="simulateurs/budget-mensuel/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">1.5</span></span><h3>Budget hydrologique mensuel</h3><p>Mois par mois, où va la pluie et la neige d'un bassin versant ? Évapotranspiration, ruissellement, recharge de la nappe et débit de base : P − Q − Q<sub>g</sub> − E − T = ΔS (ici, aucune sortie souterraine : G = 0).</p><span class="lien">Construire le budget mois par mois →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-2">2. Propriétés et principes</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/porosite/index.html"><span class="badges"><span class="badge" style="background:#06A93C">2.2</span></span><h3>Porosité, saturation et eau drainable</h3><p>Que contient 1 m³ de sol ? Faites varier la porosité, la saturation et la rétention, puis distinguez l'eau présente de l'eau que la gravité peut libérer.</p><span class="lien">Remplir et drainer un sol →</span></a>
+<a class="carte" href="simulateurs/types-aquiferes/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">2.7</span><span class="badge" style="background:#E50B14">2.8</span></span><h3>Nappe libre, captive ou artésienne ?</h3><p>Une coupe géologique, un puits que l'on déplace et un niveau de recharge que l'on règle : le même aquifère peut être libre, captif ou jaillissant selon l'endroit et la charge.</p><span class="lien">Déplacer le puits →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-3">3. Écoulement des eaux souterraines</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/charge-hydraulique/index.html"><span class="badges"><span class="badge" style="background:#06A93C">3.2</span><span class="badge" style="background:#EA4F12">3.3</span></span><h3>Charge hydraulique et piézomètres</h3><p>Deux piézomètres côte à côte, à des profondeurs différentes. Réglez l'élévation des crépines et les pressions, puis trouvez dans quel sens l'eau s'écoule.</p><span class="lien">Comparer deux piézomètres →</span></a>
+<a class="carte" href="simulateurs/darcy/index.html"><span class="badges"><span class="badge" style="background:#E50B14">3.4</span></span><h3>Loi de Darcy</h3><p>Essai de perméabilité à charge constante : faites varier la conductivité hydraulique, les charges, la longueur, la section et l'inclinaison de l'échantillon, puis observez le débit et la vitesse de l'eau.</p><span class="lien">Faire l'essai de Darcy →</span></a>
+<a class="carte" href="simulateurs/milieu-stratifie/index.html"><span class="badges"><span class="badge" style="background:#06A93C">3.10</span><span class="badge" style="background:#EA4F12">3.11</span></span><h3>Milieu stratifié : conductivité équivalente et réfraction</h3><p>Trois couches, trois conductivités. Faites circuler l'eau le long des couches, à travers elles ou en oblique, et voyez pourquoi une mince couche d'argile change tout dans un sens, mais presque rien dans l'autre.</p><span class="lien">Traverser les couches →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-4">4. Équation d'écoulement des eaux souterraines</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/emmagasinement/index.html"><span class="badges"><span class="badge" style="background:#06A93C">4.2</span><span class="badge" style="background:#E50B14">4.4</span></span><h3>Régime transitoire et emmagasinement</h3><p>Le niveau d'une rivière change d'un coup. Combien de temps l'aquifère met-il à réagir, et pourquoi une nappe captive répond-elle mille fois plus vite qu'une nappe libre ?</p><span class="lien">Faire réagir l'aquifère →</span></a>
+<a class="carte" href="simulateurs/carte-piezometrique/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">4.7</span><span class="badge" style="background:#E50B14">4.8</span><span class="badge" style="background:#00B5EC">4.9</span></span><h3>Carte piézométrique et conditions frontières</h3><p>Un modèle numérique d'aquifère vu du ciel. Imposez les frontières, ajoutez un puits, une recharge ou une lentille, et observez les équipotentielles et les lignes d'écoulement se réorganiser.</p><span class="lien">Tracer la carte →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-5">5. Systèmes hydrogéologiques</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/systemes-ecoulement/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">5.1</span><span class="badge" style="background:#06A93C">5.2</span></span><h3>Systèmes d'écoulement local, intermédiaire et régional</h3><p>Le relief dessine l'écoulement souterrain. Changez la forme des collines, la profondeur et l'anisotropie du bassin, puis suivez une goutte d'eau de la recharge à la résurgence.</p><span class="lien">Suivre une goutte d'eau →</span></a>
+<a class="carte" href="simulateurs/maree/index.html"><span class="badges"><span class="badge" style="background:#06A93C">5.10</span></span><h3>Effet des marées sur un aquifère côtier</h3><p>La mer monte et descend deux fois par jour. Jusqu'où l'onde se propage-t-elle dans l'aquifère, et avec quel retard ? La réponse renseigne sur T et S.</p><span class="lien">Propager l'onde de marée →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-6">6. Recherche en eau souterraine</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/sismique-refraction/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">6.3</span></span><h3>Sismique réfraction : à quelle profondeur est le roc ?</h3><p>Un coup de masse, une ligne de géophones, des temps d'arrivée. Ajustez un modèle à deux couches, puis interprétez un site inconnu comme sur le terrain.</p><span class="lien">Trouver le roc →</span></a>
+<a class="carte" href="simulateurs/diagraphie/index.html"><span class="badges"><span class="badge" style="background:#E50B14">6.4</span></span><h3>Diagraphies : d'où vient l'eau du forage ?</h3><p>Un forage au roc, quatre fractures et une hélice que l'on descend. Combinez la vitesse et le diamètre du trou pour trouver quelles fractures alimentent le puits.</p><span class="lien">Descendre l'hélice →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-7">7. Aménagement d'un ouvrage de captage</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/conception-crepine/index.html"><span class="badges"><span class="badge" style="background:#06A93C">7.2</span></span><h3>Concevoir une crépine et son massif filtrant</h3><p>À partir de la granulométrie de l'aquifère, choisissez l'ouverture, la longueur de la crépine et, au besoin, un massif filtrant. Quatre critères vous disent si le puits est bien conçu.</p><span class="lien">Concevoir la crépine →</span></a>
+<a class="carte" href="simulateurs/essai-paliers/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">7.5</span></span><h3>Essai par paliers et efficacité d'un puits</h3><p>Le rabattement dans un puits additionne les pertes dans l'aquifère et celles de l'ouvrage. Pompez par paliers, séparez les deux et jugez si le puits a vieilli.</p><span class="lien">Pomper par paliers →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-8">8. Hydraulique de puits et essai de pompage</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/thiem-dupuit/index.html"><span class="badges"><span class="badge" style="background:#06A93C">8.2</span></span><h3>Régime permanent : équations de Thiem et de Dupuit</h3><p>Un puits pompe depuis longtemps et le cône ne bouge plus. Comparez la nappe captive (Thiem) et la nappe libre (Dupuit), lisez T sur la droite rabattement-distance et voyez pourquoi on se méfie du niveau mesuré dans le puits.</p><span class="lien">Comparer Thiem et Dupuit →</span></a>
+<a class="carte" href="simulateurs/protection-captage/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">8.3</span></span><h3>Aire d'alimentation et aires de protection d'un captage</h3><p>Un puits pompe dans une nappe qui s'écoule vers l'est. Tracez son aire d'alimentation et ses aires de protection immédiate et intermédiaires (200 et 550 jours), puis placez une source de contamination et mesurez le temps qu'elle met à atteindre le puits.</p><span class="lien">Protéger le captage →</span></a>
+<a class="carte" href="simulateurs/puits-image/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">8.3</span><span class="badge" style="background:#E50B14">8.8</span></span><h3>Superposition : puits images et aire d'alimentation</h3><p>Une rivière, une faille ou un gradient régional déforment le cône de rabattement. Déplacez le puits et le piézomètre, et voyez comment un puits image remplace une frontière.</p><span class="lien">Placer un puits image →</span></a>
+<a class="carte" href="simulateurs/theis/index.html"><span class="badges"><span class="badge" style="background:#E50B14">8.4</span></span><h3>Essai de pompage : Theis et Cooper-Jacob</h3><p>Regardez le cône de rabattement grandir, comparez la solution de Theis à la droite de Cooper-Jacob, puis trouvez T et S d'un aquifère inconnu à partir de mesures.</p><span class="lien">Interpréter l'essai de pompage →</span></a>
+<a class="carte" href="simulateurs/remontee/index.html"><span class="badges"><span class="badge" style="background:#E50B14">8.4</span><span class="badge" style="background:#EA4F12">8.7</span></span><h3>Remontée : méthode du rabattement résiduel</h3><p>On arrête la pompe et le niveau remonte. Superposez un puits fictif qui injecte, tracez le rabattement résiduel en fonction de t/t’ et trouvez T, même sans piézomètre.</p><span class="lien">Analyser la remontée →</span></a>
+<a class="carte" href="simulateurs/champ-puits/index.html"><span class="badges"><span class="badge" style="background:#E50B14">8.8</span></span><h3>Plusieurs puits : superposition et interférence</h3><p>Trois puits pompent dans le même aquifère. Leurs rabattements s'additionnent : déplacez-les, réglez leurs débits, ajoutez une rivière ou une faille et mesurez l'interférence.</p><span class="lien">Superposer les puits →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-9">9. Qualité de l'eau souterraine</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/purge/index.html"><span class="badges"><span class="badge" style="background:#00B5EC">9.1</span></span><h3>Purger un puits avant d'échantillonner</h3><p>L'eau qui stagne dans un puits ne représente pas l'aquifère. Choisissez une méthode, surveillez les paramètres et décidez du bon moment pour remplir les flacons.</p><span class="lien">Purger le puits →</span></a>
+<a class="carte" href="simulateurs/facies-chimique/index.html"><span class="badges"><span class="badge" style="background:#06A93C">9.2</span><span class="badge" style="background:#EA4F12">9.3</span></span><h3>Analyse chimique : Piper, Stiff et faciès de l'eau</h3><p>Entrez une analyse d'eau en mg/L. La page vérifie la balance ionique, calcule la dureté et place l'échantillon sur les diagrammes de Piper et de Stiff.</p><span class="lien">Classer l'eau →</span></a>
+</div>
+<h3 class="groupe" id="simulateurs-10">10. Gestion et recharge des aquifères</h3>
+<div class="cartes">
+<a class="carte" href="simulateurs/gestion-durable/index.html"><span class="badges"><span class="badge" style="background:#06A93C">10.2</span><span class="badge" style="background:#E50B14">10.4</span></span><h3>D'où vient l'eau pompée ? Budget et gestion durable</h3><p>Un aquifère alimente une rivière. Ajoutez un pompage et suivez le budget sur un siècle : l'eau vient d'abord de l'emmagasinement, puis elle manque à la rivière.</p><span class="lien">Suivre le budget sur un siècle →</span></a>
+<a class="carte" href="simulateurs/intrusion-saline/index.html"><span class="badges"><span class="badge" style="background:#EA4F12">10.3</span></span><h3>Intrusion d'eau salée en zone côtière</h3><p>L'eau douce flotte sur l'eau salée. Réglez l'écoulement vers la mer et le débit d'un puits, et voyez l'interface avancer sous les terres puis remonter vers la crépine.</p><span class="lien">Déplacer l'interface →</span></a>
 </div>
 </div></section>
 </main>
 
-<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée</span><span>Polytechnique Montréal · Hiver 2027</span></div></footer>
+<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée</span><span>Polytechnique Montréal · Hiver 2027</span><span style="flex-basis:100%">Ce site mesure sa fréquentation de façon anonyme, sans témoins (GoatCounter).</span></div></footer>
+<script data-goatcounter="https://glq2601.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
