@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget hydrologique mensuel</title>
+<meta name="claude:search" content="Budget hydrologique mensuel interactif d'un bassin versant : précipitations, neige, évapotranspiration potentielle de Thornthwaite et réelle, ruissellement, infiltration efficace, débit de base et variation d'emmagasinement, mois par mois, en barres et en tableau. Un exercice guidé où l'on calcule l'ETP et prédit la recharge, puis une exploration libre par ville, type de sol et réchauffement.">
+<link rel="stylesheet" href="../../commun/polices/polices.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#13202b,#e6edf2);--mut:light-dark(#56636e,#9db0bf);
+--line:light-dark(#d7dee4,#2a3a48);--panel:light-dark(#f3f6f8,#15212d);
+--water:light-dark(#2f7fc1,#4c9de2);--waterL:light-dark(#cfe5f7,#1b3c59);
+--sat:light-dark(#d9c49a,#5e4c2e);--unsat:light-dark(#f1e5c8,#3a3122);--soil:light-dark(#6f8f3a,#4f6a2a);
+--sky:light-dark(#eef5fb,#111d29);--clog:light-dark(#4a3520,#c9a36b);--store:light-dark(rgba(47,127,193,.28),rgba(76,157,226,.32));--acc:light-dark(#c8321e,#ff7a5c);--inf:light-dark(#d9771a,#ffa24c);
+--band:light-dark(#0c3d66,#0a2a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fTexte);overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header small{display:block;color:#b9d2e8;font-size:15px;margin-bottom:4px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 var(--fTitre);margin:0 0 8px}
+header p{margin:0;max-width:66ch;color:#d4e4f2}
+h2{font:600 clamp(22px,3vw,28px)/1.15 var(--fTitre);margin:0 0 10px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.fig{background:var(--bg)}
+canvas{width:100%;display:block}
+#sec{aspect-ratio:16/8}
+#hyd{height:300px}
+.state{margin:6px 0 8px;padding:8px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.state.eff{background:var(--waterL)}
+.state.inf{background:light-dark(#fde9d2,#3d2a14)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--bg);padding:8px 12px}
+.stat b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.stat span{display:block;font-size:clamp(17px,2.2vw,22px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.eq{margin:14px 0 0;font-size:15px;color:var(--mut)}
+.eq div{padding:2px 0}.eq em{font-style:normal;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+aside{background:var(--panel);border-radius:12px;padding:16px}
+aside h3{font-size:15px;margin:4px 0 8px;color:var(--mut)}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;margin-bottom:10px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--water)}
+.ctl input,.ctl .chips{grid-column:1/-1}
+.ctl small{grid-column:1/-1;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--water);background:transparent}
+input[type=range]:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px var(--fTexte);min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px}
+button.main{background:var(--water);border-color:var(--water);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.row button{flex:1 1 auto}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0 12px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.note{color:var(--mut);font-size:14px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details li{margin:4px 0}
+@media(max-width:860px){.lab,.lower{grid-template-columns:minmax(0,1fr)}
+.fig{position:sticky;top:0;z-index:3;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:5px 10px}}
+
+.timebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}
+.timebar output{font-weight:700;font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+.pins{list-style:none;padding:0;margin:8px 0}.pins li{font-size:15px;padding:2px 0}
+.pins i{display:inline-block;width:22px;border-top:3px dashed;vertical-align:middle;margin-right:8px}
+
+.vex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:14px;color:var(--mut)}
+.vex span{margin-right:4px;font-weight:600}
+.vex button{min-height:36px;padding:4px 10px;font-size:14px}
+.vex button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+
+.qs{max-width:80ch;padding-left:1.3em}.qs li{margin:10px 0}
+#mats button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+[hidden]{display:none!important}
+
+:root{--etr:light-dark(#4f8a2b,#8cc35a);--rech:light-dark(#d9771a,#ffa24c);--snow:light-dark(#a9c7e2,#5a7fa3);--run:light-dark(#8b98a3,#6d7c88);--temp:light-dark(#c8321e,#ff7a5c)}
+#ch{height:360px}
+#sk{aspect-ratio:16/7}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{flex:1 1 240px;text-align:left;padding:10px 14px;min-height:56px}
+.tabs button small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.tabs button[aria-selected=true]{background:var(--band);border-color:var(--band);color:#fff}
+.tabs button[aria-selected=true] small{color:#c9dcec}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.steps button{min-height:40px;font-size:14px;padding:4px}
+.steps button[aria-current=step]{background:var(--band);border-color:var(--band);color:#fff}
+.steps button.done{border-color:var(--water)}
+.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left}
+.opts button.ok{background:var(--waterL);border-color:var(--water)}
+.opts button.bad{background:light-dark(#fde8e3,#3a1d17);border-color:var(--acc)}
+.fb{padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin:8px 0 12px}
+.fb.ok{border-color:var(--water);background:var(--waterL)}.fb.bad{border-color:var(--acc)}
+.fb b{display:block;margin-bottom:4px}
+.inp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.inp input{font:16px var(--fTexte);min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.given{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;font-variant-numeric:tabular-nums}
+.chips button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+table.bt{font-size:14px}table.bt td,table.bt th{padding:3px 8px;text-align:right;white-space:nowrap}table.bt th:first-child,table.bt td:first-child{text-align:left}
+table.bt tr.sel td{background:var(--waterL)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.res div{background:var(--bg);padding:6px 10px}.res b{display:block;font-size:13px;color:var(--mut)}.res span{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.qs{max-width:80ch;padding-left:1.3em}.qs li{margin:10px 0}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.mrow output{font-weight:700;min-width:4em}
+
+/* ---- thème style C (theme\style-c.css) ---- */
+/* =====================================================================
+   GLQ2601 · Thème « style C » des simulateurs
+   Harmonisé avec les présentations (ppt 2027) et le synopsis LaTeX :
+   - police Bahnschrift (Windows) ; Barlow en secours sur Mac/Linux ;
+   - couleurs du logo Polytechnique par section (cyan, vert, orange, rouge) ;
+   - en-tête blanc : logo, carré de section numéroté, titre condensé ;
+   - cartes gris pâle ou teintées, sans bordure ni liseré.
+   Injecté à la fin de la feuille de style de chaque page par outils\harmoniser.ps1 :
+   il ne fait que redéfinir des variables et des règles existantes.
+   --sec et --secT (couleur et teinte de la section) sont fixées par page.
+   ===================================================================== */
+:root{
+--fTexte:Bahnschrift,"Barlow Semi Condensed",system-ui,sans-serif;
+--fTitre:Bahnschrift,"Barlow Condensed",sans-serif;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#262626,#ECEDEF);--mut:light-dark(#6B7280,#A3A9B1);
+--titre:light-dark(#111111,#FFFFFF);
+--line:light-dark(#E3E3E3,#2C3036);--panel:light-dark(#F2F4F7,#1B1E23);
+--water:light-dark(#0090C8,#33B8EA);--waterL:light-dark(#E5F6FD,#0E3445);
+--waterD:light-dark(#0A6F9A,#33B8EA);--surWater:light-dark(#ffffff,#0B1418);
+--store:light-dark(rgba(0,144,200,.26),rgba(51,184,234,.30));
+--dot:light-dark(#0A6F9A,#D8F1FB);
+--acc:light-dark(#E50B14,#FF5A60);--inf:light-dark(#EA4F12,#FF7A45);
+--band:light-dark(#262626,#ECEDEF);
+--ok:light-dark(#06A93C,#3BD16C);--okT:light-dark(#E6F6EC,#123A20);
+--badT:light-dark(#FDE7E8,#3D1517);--infT:light-dark(#FDEEE7,#3D2215);
+/* budget mensuel : mêmes codes que le synopsis (ETP orange, pluie cyan) */
+--etr:light-dark(#EA4F12,#FF7A45);--rech:light-dark(#06A93C,#3BD16C);--snow:light-dark(#9CCBE6,#5D88A8);
+--run:light-dark(#8A9099,#6E757E);--temp:light-dark(#E50B14,#FF5A60)}
+
+/* Bahnschrift est une police variable : largeur par font-stretch, graisse libre.
+   Le texte courant est à 350 (le 400 paraît gras à l'écran aux petites tailles). */
+*{font-stretch:semi-condensed!important}
+h1,h2,aside h3,summary,.entete .carre{font-stretch:condensed!important}
+body{font:350 16px/1.55 var(--fTexte);color:var(--ink)}
+b,strong,th,label,dt{font-weight:600}
+button{font:600 15px var(--fTexte);border-radius:6px}
+h1,h2{font-family:var(--fTitre);font-weight:600;color:var(--titre);letter-spacing:0}
+h2{font-size:clamp(22px,3vw,28px)}
+aside h3{font:600 15px var(--fTitre);letter-spacing:.02em;color:var(--mut)}
+summary{font-family:var(--fTitre);font-weight:600;font-size:17px}
+
+/* ---- En-tête (diapo de contenu du ppt) ------------------------------ */
+header.entete{background:var(--bg);color:var(--ink);padding-bottom:clamp(16px,2.4vw,28px);border-bottom:1px solid var(--line)}
+.entete .haut{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(14px,2vw,22px)}
+.entete .cours{font-size:15px;color:var(--mut)}
+.entete .logo{height:40px;width:auto;display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}}
+:root[data-theme=dark] .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}
+.entete .titre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.entete .carres{display:flex;gap:6px}
+.entete .carre{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;color:#fff;font:600 21px/1 var(--fTitre)}
+.entete h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0}
+.entete .meta{margin:10px 0 6px;color:var(--mut);font-size:15px}
+.entete p.desc{margin:0;max-width:72ch;color:var(--ink)}
+
+/* ---- Pied de page ---------------------------------------------------- */
+footer.pied{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:14px}
+footer.pied .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---- Cartes et contrôles --------------------------------------------- */
+aside{background:var(--panel);border-radius:8px}
+.fb{background:var(--secT);border-radius:8px}
+.stats{border-radius:8px}
+.state{border-radius:6px}
+.state.eff{background:var(--waterL)}
+.state.inf{background:var(--infT)}
+.warn{background:var(--badT)}
+.ctl output{color:var(--waterD)}
+input[type=range]{accent-color:var(--waterD)}
+input[type=range]:focus-visible,button:focus-visible{outline-color:var(--sec)}
+button.main{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pressed=true],.vex button[aria-pressed=true]{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+
+/* Onglets et étapes : teinte de la section, comme les cartes du ppt */
+.tabs button{border-radius:8px}
+.tabs button[aria-selected=true]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.tabs button[aria-selected=true] small{color:var(--mut)}
+.steps button[aria-current=step]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.steps button.done::before{content:"✓ ";color:var(--ok)}
+
+/* Réponses du bloc guidé */
+.opts button.ok{background:var(--okT);border-color:var(--ok)}
+.opts button.bad{background:var(--badT);border-color:var(--acc)}
+
+/* Listes de questions : numéros dans la couleur de la section (plan du ppt) */
+.qs li::marker{color:var(--sec);font-family:var(--fTitre);font-weight:600}
+
+:root{--sec:#00B5EC;--secT:light-dark(#E5F6FD,color-mix(in srgb,#00B5EC 22%,#121417))}
+</style>
+</head>
+<body>
+<header class="band entete"><div class="in">
+<div class="haut"><span class="cours"><a href="../../index.html" style="color:inherit;text-decoration:none">Cours GLQ2601 · Hydrogéologie appliquée</a></span><img class="logo" src="data:image/png;base64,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" alt="Polytechnique Montréal"></div>
+<div class="titre"><span class="carres"><span class="carre" style="background:#00B5EC">1.5</span></span><h1>Budget hydrologique mensuel</h1></div>
+<p class="meta"><a href="../../chapitre-1/index.html" style="color:inherit">Chapitre 1</a>, section 1.5</p>
+<p class="desc">Mois par mois, où va la pluie et la neige d'un bassin versant ? Évapotranspiration, ruissellement, recharge de la nappe et débit de base : P − Q − Q<sub>g</sub> − E − T = ΔS (ici, aucune sortie souterraine : G = 0).</p>
+</div></header>
+<main>
+<section class="band"><div class="in">
+<div class="tabs" role="tablist" aria-label="Exercice guidé et exploration libre">
+<button role="tab" id="tab1" aria-selected="true">Exercice guidé<small>Calculer l'ETP, puis prédire et vérifier</small></button>
+<button role="tab" id="tab2" aria-selected="false">Exploration libre<small>Changer la ville, le sol et le climat</small></button>
+</div>
+<nav class="steps" id="steps" aria-label="Étapes"></nav>
+<div class="lab">
+<div>
+<canvas id="sk" role="img" aria-label="Schéma du bassin versant pour le mois choisi : flèches de précipitation, d'évapotranspiration, de ruissellement, d'infiltration et de débit de base, et réservoirs de neige, de sol et de nappe"></canvas>
+<div class="mrow" id="mrow"><label for="mo">Mois du schéma</label><input type="range" id="mo" min="0" max="11" step="1"><output id="o-mo"></output></div>
+<h2 style="margin-top:14px" id="cht">Budget mois par mois</h2>
+<canvas id="ch" role="img" aria-label="Graphique mensuel : précipitations en pluie et en neige, et sorties évapotranspiration réelle, ruissellement et infiltration efficace, avec l'ETP et la température"></canvas>
+<div class="legend" id="leg"></div>
+</div>
+<aside id="q" aria-live="polite"></aside>
+<aside id="free" hidden>
+<h3>Ville (normales 1991–2020)</h3>
+<div class="chips" id="cities" role="group" aria-label="Ville"></div>
+<h3 style="margin-top:14px">Sol du bassin</h3>
+<div class="chips" id="sols" role="group" aria-label="Sol"></div>
+<p class="note" id="soln"></p>
+<div class="ctl"><label for="dT">Réchauffement</label><output id="o-dT"></output>
+<input type="range" id="dT" min="0" max="4" step="0.5"></div>
+<div class="res" id="tot"></div>
+</aside>
+</div>
+<div class="scroll"><table class="bt" id="tb"></table></div>
+<p class="note">Valeurs en mm sur le bassin. ETR = E + T. ΔS regroupe la neige, l'eau du sol et la nappe.</p>
+</div></section>
+<section class="band" id="qfree" style="border-top:1px solid var(--line)" hidden><div class="in">
+<h2>Questions d'exploration</h2>
+<ol class="qs">
+<li><b>ETP et ETR.</b> Pour Montréal, en quels mois l'ETR est-elle inférieure à l'ETP ? Pourquoi l'ETP est-elle toujours au moins égale à l'ETR (diapo 33) ?</li>
+<li><b>Le sol.</b> Passez d'un sable à une argile. Que deviennent l'ETR, le ruissellement et la recharge annuels ? Expliquez avec la réserve utile du sol et l'infiltration.</li>
+<li><b>Deux climats.</b> Comparez Montréal et Vancouver : quand la recharge a-t-elle lieu dans chaque ville, et pourquoi ? Quel rôle joue la neige ?</li>
+<li><b>Réchauffement.</b> À Montréal, ajoutez 3 °C. Comment changent l'ETP annuelle, la date de la fonte et la recharge ? Quelles conséquences pour le débit de base en été ?</li>
+</ol>
+</div></section>
+</main>
+<script>
+{
+/* Budget hydrologique mensuel : Thornthwaite (ETP), neige, réserve du sol (Thornthwaite–Mather), nappe linéaire */
+const MOIS=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+const NJ=[31,28,31,30,31,30,31,31,30,31,30,31],JMID=[15,46,74,105,135,162,198,228,258,288,318,344];
+const CLIM={
+ mtl:{nm:'Montréal',lat:45.47,T:[-9.2,-8.0,-2.0,6.2,13.9,19.0,21.7,20.6,16.0,8.9,2.3,-5.0],P:[85.8,65.5,77.2,90.0,85.6,83.6,91.1,93.6,89.2,103.1,84.2,91.9]},
+ van:{nm:'Vancouver',lat:49.19,T:[4.1,4.7,6.7,9.4,13.0,15.8,18.2,18.2,15.2,10.3,6.4,3.9],P:[174.0,90.8,106.4,85.5,59.1,51.1,34.1,36.1,51.9,123.9,174.6,172.2]}};
+const SOLS=[['Sable',50,0.6],['Loam',150,0.4],['Argile',200,0.2]]; // nom, réserve utile (mm), part du surplus qui s'infiltre
+function dayLen(lat,J){const d=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+J)/365),p=lat*Math.PI/180;return 24/Math.PI*Math.acos(Math.max(-1,Math.min(1,-Math.tan(p)*Math.tan(d))))}
+function thorn(T,lat){
+  const I=T.reduce((s,t)=>s+(t>0?(t/5)**1.514:0),0);
+  const al=6.75e-7*I**3-7.71e-5*I**2+1.792e-2*I+0.49239;
+  const Lh=JMID.map(j=>dayLen(lat,j));
+  const etp=T.map((t,m)=>t>0?16*(Lh[m]/12)*(NJ[m]/30)*(10*t/I)**al:0);
+  return {I,al,Lh,etp};
+}
+function budget(cl,sol,dT=0){
+  const T=cl.T.map(t=>t+dT),th=thorn(T,cl.lat),[,RU,f]=sol,kG=0.25;
+  let snow=0,sm=RU,sg=100;const rows=[];
+  for(let y=0;y<6;y++)for(let m=0;m<12;m++){
+    const t=T[m],P=cl.P[m],s=Math.max(0,Math.min(1,(3-t)/8)),Ps=P*s,Pr=P-Ps;
+    const s0=snow,m0=sm,g0=sg;
+    snow+=Ps;const melt=Math.min(snow,Math.max(0,t)*4*NJ[m]);snow-=melt;
+    const W=Pr+melt,etp=th.etp[m];let etr,sur=0;
+    if(W>=etp){etr=etp;sm+=W-etp;if(sm>RU){sur=sm-RU;sm=RU}}
+    else{const sn=sm*Math.exp(-(etp-W)/RU);etr=W+(sm-sn);sm=sn}
+    const I=f*sur,Q=sur-I;sg+=I;const G=kG*sg;sg-=G;
+    if(y==5)rows.push({m,T:t,P,Ps,Pr,melt,snow,etp,etr,Q,I,G,sm,sg,dS:(snow-s0)+(sm-m0)+(sg-g0)});
+  }
+  return {rows,th,T};
+}
+if(typeof module!=='undefined')module.exports={budget,CLIM,SOLS,thorn,MOIS};
+
+const $=id=>document.getElementById(id);
+const loc=(x,d=0)=>(Math.abs(x)<0.5*10**-d?0:x).toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:NaN};
+const MN=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+let mode=1,cur=0,month=6,B;
+const S={c:'mtl',s:1,dT:0};
+const got=[];let lay=0; // couches visibles dans le bloc 1
+const sum=k=>B.rows.reduce((s,r)=>s+r[k],0);
+function calc(c,s,dT){B=budget(CLIM[c],SOLS[s],dT)}
+
+/* schéma */
+function drawSk(){
+  const[g,W,H]=fit($('sk'));const C={};for(const k of['sky','sat','unsat','soil','water','waterL','ink','mut','bg','etr','rech','snow','run','line'])C[k]=css('--'+k);
+  const r=B.rows[month],full=mode==2||lay>=4;
+  g.fillStyle=C.sky;g.fillRect(0,0,W,H);
+  /* terrain avec lit de rivière à droite ; la nappe rejoint le niveau de la rivière */
+  const gb=x=>H*0.42+H*0.18*(x/W)**1.4,xr=W*0.86,nr=gb(xr)+5,gy=x=>x<xr?gb(x):gb(xr)+22*Math.min(1,(x-xr)/(W*0.02)), ty=x=>H*0.6+(nr-H*0.6)*Math.min(1,x/xr)**2;
+  g.fillStyle=C.water;g.fillRect(xr-4,nr,W-xr+4,30);
+  // sol, nappe
+  g.fillStyle=C.unsat;g.beginPath();g.moveTo(0,gy(0));for(let x=0;x<W+4;x+=4)g.lineTo(x,gy(x));g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  const wt=x=>x>=xr?gy(x):ty(x)-(r.sg/180)*H*0.08*(1-(x/xr)**4);
+  g.fillStyle=C.sat;g.beginPath();g.moveTo(0,wt(0));for(let x=0;x<W+4;x+=4)g.lineTo(x,wt(x));g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  g.strokeStyle=C.soil;g.lineWidth=4;g.beginPath();for(let x=0;x<W+4;x+=4){x?g.lineTo(x,gy(x)):g.moveTo(x,gy(x))}g.stroke();
+  // neige
+  if(r.snow>1){g.fillStyle='#fff';g.strokeStyle=C.snow;g.lineWidth=1;g.beginPath();g.moveTo(0,gy(0));for(let x=0;x<=W*0.84;x+=10)g.lineTo(x,gy(x)-Math.min(18,4+r.snow/15));for(let x=W*0.84;x>=0;x-=10)g.lineTo(x,gy(x));g.fill();g.stroke()}
+  const lab=(t,x,y,col,al='center',f='700 14px')=>{g.font=f+' "Bahnschrift SemiCondensed","Barlow Semi Condensed",system-ui';g.textAlign=al;g.lineWidth=4;g.strokeStyle=C.bg;g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+  const arr=(x1,y1,x2,y2,v,col,t)=>{const w=Math.max(2,Math.min(16,2+v/8));g.strokeStyle=g.fillStyle=col;g.lineWidth=w;const a=Math.atan2(y2-y1,x2-x1),hl=8+w;
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2-hl*Math.cos(a)*0.8,y2-hl*Math.sin(a)*0.8);g.stroke();
+    g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hl*Math.cos(a-0.5),y2-hl*Math.sin(a-0.5));g.lineTo(x2-hl*Math.cos(a+0.5),y2-hl*Math.sin(a+0.5));g.fill();lab(t,(x1+x2)/2+(x2>x1?0:10),(y1+y2)/2-w/2-6,col,'center')};
+  const x0=W*0.2;
+  arr(x0,10,x0,gy(x0)-24,r.P,C.water,'');lab('P = '+loc(r.P)+' mm'+(r.Ps>1?' (dont '+loc(r.Ps)+' en neige)':''),x0+12,28,C.water,'left');
+  if(lay>=1||mode==2){const x=W*0.42;arr(x,gy(x)-6,x,18,r.etr,C.etr,'');lab((full||lay>=3?'ETR = '+loc(r.etr):'')+(full||lay>=3?' · ':'')+'ETP = '+loc(r.etp)+' mm',x+12,30,C.etr,'left')}
+  if(full||lay>=3){const x=W*0.62;arr(x,gy(x)-8,W*0.84,gy(W*0.84)-12,r.Q,C.run,'');lab('Q = '+loc(r.Q),W*0.73,gy(W*0.73)-22,C.run)}
+  if(full||lay>=2){const x=W*0.3;arr(x,gy(x)+8,x,wt(x)-4,r.I,C.rech,'');lab('I = '+loc(r.I)+' mm',x+14,(gy(x)+wt(x))/2+4,C.rech,'left')}
+  if(full||lay>=4){const x=W*0.6;arr(x,wt(x)+34,W*0.87,nr+34,r.G,C.water,'');lab('Qg = '+loc(r.G)+' mm',W*0.72,wt(W*0.7)+64,C.water)}
+  lab(MN[month][0].toUpperCase()+MN[month].slice(1)+' · T = '+loc(r.T,1)+' °C',W-8,22,C.ink,'right');
+  if(r.snow>1)lab('neige : '+loc(r.snow)+' mm d\'eau',W*0.08,gy(W*0.08)+22,C.mut,'left','600 13px');
+  lab('Rivière',W*0.94,nr-9,C.ink);lab('Nappe',W*0.12,H-10,C.mut,'left','600 13px');
+}
+/* graphique */
+function drawCh(){
+  const[g,W,H]=fit($('ch'));const C={};for(const k of['ink','mut','line','water','etr','rech','snow','run','temp','bg','band'])C[k]=css('--'+k);
+  const full=mode==2,show=k=>full||lay>=k;
+  const m={l:44,r:40,t:16,b:30},pw=W-m.l-m.r,ph=H-m.t-m.b,cw=pw/12;
+  const vmax=Math.ceil(Math.max(...B.rows.map(r=>Math.max(r.P,r.etp,r.etr+r.Q+r.I)))/50)*50;
+  const Y=v=>m.t+ph-v/vmax*ph,YT=t=>m.t+ph-(t+20)/50*ph;
+  g.font='13px "Bahnschrift SemiCondensed","Barlow Semi Condensed",system-ui';
+  for(let v=0;v<=vmax;v+=50){g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(m.l+pw,Y(v));g.stroke();g.fillStyle=C.mut;g.textAlign='right';g.fillText(v,m.l-6,Y(v)+4)}
+  g.textAlign='left';g.fillText('mm',4,12);g.fillStyle=C.temp;g.textAlign='right';g.fillText('°C',W-4,12);
+  for(const t of[-20,-10,0,10,20,30]){g.fillStyle=C.temp;g.textAlign='left';g.fillText(t,m.l+pw+6,YT(t)+4)}
+  B.rows.forEach((r,i)=>{const x=m.l+i*cw,bw=cw*0.36;
+    if(i==month){g.fillStyle=C.line;g.globalAlpha=0.5;g.fillRect(x,m.t,cw,ph);g.globalAlpha=1}
+    g.fillStyle=C.water;g.fillRect(x+cw*0.1,Y(r.Pr),bw,Y(0)-Y(r.Pr));g.fillStyle=C.snow;g.fillRect(x+cw*0.1,Y(r.P),bw,Y(r.Pr)-Y(r.P));
+    let y0=0;for(const[k,col,lv]of[['etr','etr',3],['Q','run',3],['I','rech',2]]){if(!show(lv))continue;const v=r[k];g.fillStyle=C[col];g.fillRect(x+cw*0.52,Y(y0+v),bw,Y(y0)-Y(y0+v));y0+=v}
+    g.fillStyle=C.mut;g.textAlign='center';g.fillText(MOIS[i],x+cw/2,H-m.b+18)});
+  const line=(f,Yf,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();B.rows.forEach((r,i)=>{const x=m.l+(i+0.5)*cw,y=Yf(f(r));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
+  g.strokeStyle=C.temp;g.globalAlpha=0.6;g.setLineDash([2,3]);g.beginPath();g.moveTo(m.l,YT(0));g.lineTo(m.l+pw,YT(0));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  line(r=>r.T,YT,C.temp,2);
+  if(show(1))line(r=>r.etp,Y,C.etr,2.5,[7,4]);
+  const it=[['water','Pluie',show(0)],['snow','Neige (eau)',show(0)],['etr','ETR',show(3)],['run','Ruissellement Q',show(3)],['rech','Infiltration efficace I',show(2)]];
+  $('leg').innerHTML=it.filter(a=>a[2]).map(a=>`<span><i style="border-color:var(--${a[0]});border-top-width:8px"></i>${a[1]}</span>`).join('')+(show(1)?'<span><i style="border-color:var(--etr);border-top-style:dashed"></i>ETP (Thornthwaite)</span>':'')+'<span><i style="border-color:var(--temp)"></i>Température (axe de droite)</span>';
+  m.cw=cw;$('ch')._m=m;
+}
+function table(){
+  const full=mode==2,show=k=>full||lay>=k;
+  const R=[['T (°C)','T',1,0],['P','P',0,0],['dont neige','Ps',0,0],['ETP','etp',0,1],['ETR','etr',0,3],['Q','Q',0,3],['I','I',0,2],['Q<sub>g</sub>','G',0,4],['ΔS','dS',0,4]];
+  $('tb').innerHTML='<thead><tr><th></th>'+MOIS.map((n,i)=>`<th>${n}</th>`).join('')+'<th>Année</th></tr></thead><tbody>'+
+   R.map(([n,k,d,lv])=>`<tr><td>${n}</td>${B.rows.map(r=>`<td>${show(lv)?loc(r[k],d):'?'}</td>`).join('')}<td>${show(lv)?(k=='T'?loc(sum(k)/12,1):loc(sum(k))):'?'}</td></tr>`).join('')+'</tbody>';
+}
+function drawAll(){drawSk();drawCh();table();$('mo').value=month;$('o-mo').textContent=MN[month]}
+$('mo').oninput=e=>{month=+e.target.value;drawAll()};
+$('ch').onclick=e=>{const r=$('ch').getBoundingClientRect(),m=$('ch')._m,i=Math.floor((e.clientX-r.left-m.l)/m.cw);if(i>=0&&i<12){month=i;drawAll()}};
+
+/* bloc 1 */
+function stepsDef(){const th=B.th,r=B.rows;
+  const mi=r.reduce((a,b)=>b.I>a.I?b:a).m,au=r[7];
+  return[
+  {nm:'1. ETP',mo:6,lv:1,t:'Calculer l\'ETP de juillet',q:`Avec l'équation de Thornthwaite (diapo 35), calculez l'ETP de juillet à Montréal.<div class="given">Ta = ${loc(B.T[6],1)} °C · N = 31 j · L = ${loc(th.Lh[6],2)} h<br>I = ${loc(th.I,1)} · α = ${loc(th.al,3)}</div>`,inp:true,exp:th.etp[6],
+   why:()=>`ETP = 16 × (${loc(th.Lh[6],2)}/12) × (31/30) × (10 × ${loc(B.T[6],1)} / ${loc(th.I,1)})<sup>${loc(th.al,3)}</sup> = <b>${loc(th.etp[6],0)} mm</b>. La courbe d'ETP apparaît sur le graphique.`},
+  {nm:'2. Recharge',mo:3,lv:2,t:'Quand la nappe se recharge-t-elle ?',q:'Regardez P, la température et l\'ETP. En quel mois l\'infiltration efficace I vers la nappe est-elle la plus forte ?',opts:['Janvier','Avril','Juillet','Octobre'],ans:[0,3,6,9].indexOf(mi),
+   why:()=>`C'est en ${MN[mi]} (${loc(r[mi].I)} mm). La neige accumulée tout l'hiver (${loc(r[2].snow)} mm d'eau fin mars) fond d'un coup quand T passe au-dessus de 0 °C, alors que l'ETP est encore faible : le sol est saturé et le surplus s'infiltre.`},
+  {nm:'3. ETR',mo:7,lv:3,t:'L\'été : ETR ou ETP ?',q:'En août, l\'évapotranspiration réelle ETR est…',opts:['Égale à l\'ETP','Plus petite que l\'ETP','Plus grande que l\'ETP'],ans:au.etr>au.etp-1?0:1,
+   why:()=>`En août, ETP = ${loc(au.etp)} mm mais ETR = ${loc(au.etr)} mm. La pluie (${loc(au.P)} mm) ne suffit plus et la réserve du sol s'épuise : les plantes ne trouvent pas toute l'eau demandée (diapos 32 et 33). L'ETR ne peut jamais dépasser l'ETP.`},
+  {nm:'4. ΔS',mo:7,lv:4,t:'Le stock d\'eau en août',q:'En août, la variation d\'emmagasinement ΔS du bassin (neige + sol + nappe) est…',opts:['Positive','À peu près nulle','Négative'],ans:au.dS>3?0:au.dS<-3?2:1,
+   why:()=>`ΔS = P − Q − Q<sub>g</sub> − ETR = ${loc(au.P)} − ${loc(au.Q)} − ${loc(au.G)} − ${loc(au.etr)} = <b>${loc(au.dS)} mm</b>. Le sol s'assèche et la nappe se vidange vers la rivière (débit de base Q<sub>g</sub>).`},
+  {nm:'5. Année',mo:3,lv:4,t:'Le bilan sur l\'année',q:'Sur une année complète, que vaut P − Q − Q<sub>g</sub> − ETR ?',opts:['Environ zéro','Nettement positif','Nettement négatif'],ans:0,
+   why:()=>`${loc(sum('P'))} − ${loc(sum('Q'))} − ${loc(sum('G'))} − ${loc(sum('etr'))} = <b>${loc(sum('dS'))} mm</b>. D'une année moyenne à l'autre, ce qui entre ressort : ΔS ≈ 0 et P = Q + Q<sub>g</sub> + E + T (diapo 41).`},
+  {nm:'Bilan',t:'Bilan'}]}
+let STEPS;
+function render(){
+  calc('mtl',1,0);STEPS=stepsDef();
+  $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" ${i==cur?'aria-current="step"':''} class="${got[i]!=null?'done':''}">${s.nm}</button>`).join('');
+  const s=STEPS[cur];lay=0;for(let i=0;i<STEPS.length-1;i++)if(got[i]!=null)lay=Math.max(lay,STEPS[i].lv);
+  if(cur==STEPS.length-1){lay=4;month=3;
+    const n=got.filter((g,i)=>STEPS[i].opts?g===STEPS[i].ans:g===true).length;
+    $('q').innerHTML=`<h2>Bilan</h2><p><b>${n} bonne${n>1?'s':''} réponse${n>1?'s':''} sur 5.</b></p>
+<p>À Montréal, presque toute la recharge arrive avec la fonte du printemps, puis l'été l'ETR consomme la pluie et le débit de base Q<sub>g</sub> décroît. C'est une autre réponse à la question de la diapo 2 : le débit de base change avec les saisons.</p>
+<div class="row"><button id="again">Recommencer</button><button id="go2" class="main">Passer à l'exploration libre</button></div>`;
+    $('again').onclick=()=>{got.length=0;cur=0;render()};$('go2').onclick=()=>setMode(2);drawAll();return}
+  month=s.mo;const a=got[cur];
+  const fb=a==null?'':`<div class="fb ${(s.opts?a===s.ans:a===true)?'ok':'bad'}"><b>${(s.opts?a===s.ans:a===true)?'Exact.':'Pas tout à fait.'}</b>${s.why()}</div>`;
+  $('q').innerHTML=`<small style="color:var(--mut)">Étape ${cur+1} sur 5 · Montréal, sol loameux</small><h2>${s.t}</h2><div>${s.q}</div>
+${s.inp?`<div class="inp"><label for="i1">ETP =</label><input id="i1" inputmode="decimal" autocomplete="off"><span>mm</span></div>`:''}
+${s.opts?`<div class="opts">${s.opts.map((o,i)=>`<button data-i="${i}" class="${a==null?'':i==s.ans?'ok':i===a?'bad':''}">${o}</button>`).join('')}</div>`:''}
+${fb}<div class="row"><button id="prev" ${cur?'':'disabled'}>Précédent</button>${s.inp&&a==null?'<button id="chk">Vérifier</button>':''}<button id="next" class="main">${a==null?'Passer':'Étape suivante'}</button></div>`;
+  if(s.opts)$('q').querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||got[cur]!=null)return;got[cur]=+b.dataset.i;render()};
+  const chk=()=>{const v=num($('i1').value);got[cur]=Math.abs(v/s.exp-1)<0.06;render()};
+  if($('chk'))$('chk').onclick=chk;if($('i1'))$('i1').onkeydown=e=>{if(e.key=='Enter')chk()};
+  $('prev').onclick=()=>{cur--;render()};$('next').onclick=()=>{if(got[cur]==null)got[cur]=s.opts?-1:false;cur++;render()};
+  drawAll();
+}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i>got.length)return;cur=i;render()};
+/* bloc 2 */
+function free(){
+  calc(S.c,S.s,S.dT);
+  $('cities').innerHTML=Object.entries(CLIM).map(([k,c])=>`<button data-k="${k}" aria-pressed="${k==S.c}">${c.nm}</button>`).join('');
+  $('sols').innerHTML=SOLS.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==S.s}">${s[0]}</button>`).join('');
+  $('soln').textContent='Réserve utile '+SOLS[S.s][1]+' mm · '+Math.round(SOLS[S.s][2]*100)+' % du surplus s\'infiltre';
+  $('o-dT').textContent='+'+loc(S.dT,1)+' °C';$('dT').value=S.dT;
+  $('tot').innerHTML=[['P',sum('P')],['ETP',sum('etp')],['ETR = E + T',sum('etr')],['Ruissellement Q',sum('Q')],['Recharge I',sum('I')],['Débit de base Q<sub>g</sub>',sum('G')]].map(([n,v])=>`<div><b>${n}</b><span>${loc(v)} mm</span></div>`).join('');
+  drawAll();
+}
+$('cities').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S.c=k;free()};
+$('sols').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.s=+i;free()};
+$('dT').oninput=e=>{S.dT=+e.target.value;free()};
+function setMode(m){mode=m;$('tab1').setAttribute('aria-selected',m==1);$('tab2').setAttribute('aria-selected',m==2);
+  for(const[id,v]of[['steps',1],['q',1],['free',2],['qfree',2]])$(id).hidden=m!=v;
+  try{history.replaceState(null,'',m==2?'#exploration':location.pathname+location.search)}catch(e){}
+  m==1?render():free()}
+$('tab1').onclick=()=>setMode(1);$('tab2').onclick=()=>setMode(2);
+calc('mtl',1,0);
+setMode(location.hash=='#exploration'?2:1);
+const ro=new ResizeObserver(()=>drawAll());ro.observe($('ch'));ro.observe($('sk'));
+}
+</script>
+<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée · Chapitre 1</span><span>Polytechnique Montréal · Hiver 2027</span></div></footer>
+</body>
+</html>

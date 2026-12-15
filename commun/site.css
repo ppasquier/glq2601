@@ -1,0 +1,44 @@
+/* GLQ2601 · pages du site (accueil, chapitres). Complète style-c.css (variables, polices, en-tête). */
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.in{max-width:1160px;margin:0 auto}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg)}
+a{color:var(--waterD);text-underline-offset:2px}
+a:focus-visible{outline:3px solid var(--sec,#00B5EC);outline-offset:2px}
+.entete .cours a{color:inherit;text-decoration:none}
+.entete .cours a:hover{text-decoration:underline}
+h2{margin:0 0 14px}
+h3{font:600 19px/1.2 var(--fTitre);font-stretch:condensed;margin:0 0 4px;color:var(--titre)}
+.sous{color:var(--mut);margin:-8px 0 18px}
+
+/* Plan (comme la diapo « Plan du cours ») */
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.plan li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.plan .no{font:600 22px/1 var(--fTitre);font-stretch:condensed}
+.plan .t{font:600 19px/1.25 var(--fTitre);font-stretch:condensed;color:var(--titre)}
+.plan .t a{color:inherit;text-decoration:none}.plan .t a:hover{text-decoration:underline}
+.plan .etat{font-size:14px;color:var(--mut);text-align:right}
+.plan li.avenir .t{color:var(--mut)}
+.plan.compact li{padding:6px 0}.plan.compact .no{font-size:18px}.plan.compact .t{font-size:17px}
+
+/* Cartes */
+.cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.carte{display:flex;flex-direction:column;gap:8px;background:var(--panel);border-radius:8px;padding:16px 18px;color:var(--ink);text-decoration:none}
+a.carte:hover{background:var(--secT,var(--waterL))}
+.carte .badges{display:flex;gap:4px}
+.carte .badge{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 5px;color:#fff;font:600 14px/1 var(--fTitre);font-stretch:condensed}
+.carte p{margin:0;font-size:15px;color:var(--ink)}
+.carte .lien{margin-top:auto;font-weight:600;color:var(--waterD)}
+
+/* Colonnes de la page de chapitre */
+.deux{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+@media(max-width:860px){.deux{grid-template-columns:minmax(0,1fr)}}
+.synopsis{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.synopsis img{width:150px;height:auto;display:block;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.bouton{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:6px;background:var(--waterD);color:var(--surWater);font-weight:600;text-decoration:none}
+.question{background:var(--secT,var(--waterL));border-radius:8px;padding:16px 18px}
+.question small{display:block;font:600 14px var(--fTitre);font-stretch:condensed;color:var(--sec,var(--waterD));margin-bottom:6px}
+.question p{margin:0;font:600 21px/1.25 var(--fTitre);font-stretch:condensed;color:var(--titre)}
+.note{color:var(--mut);font-size:15px}
+section+section{border-top:1px solid var(--line)}

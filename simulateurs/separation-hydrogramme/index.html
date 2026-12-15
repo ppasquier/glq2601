@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séparation de l'hydrogramme</title>
+<meta name="claude:search" content="Exercice interactif de séparation d'hydrogramme par la méthode du déplacement de la courbe de récession : sur un hydrogramme semi-logarithmique de 90 jours, on trace les deux droites de récession, on mesure t₁, on calcule tc, on lit QA et QB puis le volume de recharge, et on compare à la vraie recharge. Un bloc guidé en sept étapes et un bloc d'exploration libre.">
+<link rel="stylesheet" href="../../commun/polices/polices.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#13202b,#e6edf2);--mut:light-dark(#56636e,#9db0bf);
+--line:light-dark(#d7dee4,#2a3a48);--panel:light-dark(#f3f6f8,#15212d);
+--water:light-dark(#2f7fc1,#4c9de2);--waterL:light-dark(#cfe5f7,#1b3c59);
+--sat:light-dark(#d9c49a,#5e4c2e);--unsat:light-dark(#f1e5c8,#3a3122);--soil:light-dark(#6f8f3a,#4f6a2a);
+--sky:light-dark(#eef5fb,#111d29);--clog:light-dark(#4a3520,#c9a36b);--store:light-dark(rgba(47,127,193,.28),rgba(76,157,226,.32));--acc:light-dark(#c8321e,#ff7a5c);--inf:light-dark(#d9771a,#ffa24c);
+--band:light-dark(#0c3d66,#0a2a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fTexte);overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header small{display:block;color:#b9d2e8;font-size:15px;margin-bottom:4px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 var(--fTitre);margin:0 0 8px}
+header p{margin:0;max-width:66ch;color:#d4e4f2}
+h2{font:600 clamp(22px,3vw,28px)/1.15 var(--fTitre);margin:0 0 10px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.fig{background:var(--bg)}
+canvas{width:100%;display:block}
+#sec{aspect-ratio:16/8}
+#hyd{height:300px}
+.state{margin:6px 0 8px;padding:8px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.state.eff{background:var(--waterL)}
+.state.inf{background:light-dark(#fde9d2,#3d2a14)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stat{background:var(--bg);padding:8px 12px}
+.stat b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.stat span{display:block;font-size:clamp(17px,2.2vw,22px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.eq{margin:14px 0 0;font-size:15px;color:var(--mut)}
+.eq div{padding:2px 0}.eq em{font-style:normal;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+aside{background:var(--panel);border-radius:12px;padding:16px}
+aside h3{font-size:15px;margin:4px 0 8px;color:var(--mut)}
+.ctl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;margin-bottom:10px}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--water)}
+.ctl input,.ctl .chips{grid-column:1/-1}
+.ctl small{grid-column:1/-1;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;height:40px;margin:0;accent-color:var(--water);background:transparent}
+input[type=range]:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px var(--fTexte);min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px}
+button.main{background:var(--water);border-color:var(--water);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.row button{flex:1 1 auto}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0 12px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.note{color:var(--mut);font-size:14px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+details li{margin:4px 0}
+@media(max-width:860px){.lab,.lower{grid-template-columns:minmax(0,1fr)}
+.fig{position:sticky;top:0;z-index:3;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:5px 10px}}
+
+.timebar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}
+.timebar output{font-weight:700;font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 14px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+.pins{list-style:none;padding:0;margin:8px 0}.pins li{font-size:15px;padding:2px 0}
+.pins i{display:inline-block;width:22px;border-top:3px dashed;vertical-align:middle;margin-right:8px}
+
+.vex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;font-size:14px;color:var(--mut)}
+.vex span{margin-right:4px;font-weight:600}
+.vex button{min-height:36px;padding:4px 10px;font-size:14px}
+.vex button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+
+.qs{max-width:80ch;padding-left:1.3em}.qs li{margin:10px 0}
+#mats button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+[hidden]{display:none!important}
+
+#gr{height:min(62vh,520px);touch-action:none;cursor:grab}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{flex:1 1 240px;text-align:left;padding:10px 14px;min-height:56px}
+.tabs button small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.tabs button[aria-selected=true]{background:var(--band);border-color:var(--band);color:#fff}
+.tabs button[aria-selected=true] small{color:#c9dcec}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.steps button{min-height:40px;font-size:14px;padding:4px}
+.steps button[aria-current=step]{background:var(--band);border-color:var(--band);color:#fff}
+.steps button.done{border-color:var(--water)}
+.fb{padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin:8px 0 12px}
+.fb.ok{border-color:var(--water);background:var(--waterL)}
+.fb.bad{border-color:var(--acc)}
+.fb b{display:block;margin-bottom:4px}
+.inp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+.inp input{font:16px var(--fTexte);min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.res div{background:var(--bg);padding:6px 10px}.res b{display:block;font-size:13px;color:var(--mut)}.res span{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.res .big{grid-column:1/-1}
+.chips button[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#fff}
+.qs{max-width:80ch;padding-left:1.3em}.qs li{margin:10px 0}
+@media(max-width:860px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ---- thème style C (theme\style-c.css) ---- */
+/* =====================================================================
+   GLQ2601 · Thème « style C » des simulateurs
+   Harmonisé avec les présentations (ppt 2027) et le synopsis LaTeX :
+   - police Bahnschrift (Windows) ; Barlow en secours sur Mac/Linux ;
+   - couleurs du logo Polytechnique par section (cyan, vert, orange, rouge) ;
+   - en-tête blanc : logo, carré de section numéroté, titre condensé ;
+   - cartes gris pâle ou teintées, sans bordure ni liseré.
+   Injecté à la fin de la feuille de style de chaque page par outils\harmoniser.ps1 :
+   il ne fait que redéfinir des variables et des règles existantes.
+   --sec et --secT (couleur et teinte de la section) sont fixées par page.
+   ===================================================================== */
+:root{
+--fTexte:Bahnschrift,"Barlow Semi Condensed",system-ui,sans-serif;
+--fTitre:Bahnschrift,"Barlow Condensed",sans-serif;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#262626,#ECEDEF);--mut:light-dark(#6B7280,#A3A9B1);
+--titre:light-dark(#111111,#FFFFFF);
+--line:light-dark(#E3E3E3,#2C3036);--panel:light-dark(#F2F4F7,#1B1E23);
+--water:light-dark(#0090C8,#33B8EA);--waterL:light-dark(#E5F6FD,#0E3445);
+--waterD:light-dark(#0A6F9A,#33B8EA);--surWater:light-dark(#ffffff,#0B1418);
+--store:light-dark(rgba(0,144,200,.26),rgba(51,184,234,.30));
+--dot:light-dark(#0A6F9A,#D8F1FB);
+--acc:light-dark(#E50B14,#FF5A60);--inf:light-dark(#EA4F12,#FF7A45);
+--band:light-dark(#262626,#ECEDEF);
+--ok:light-dark(#06A93C,#3BD16C);--okT:light-dark(#E6F6EC,#123A20);
+--badT:light-dark(#FDE7E8,#3D1517);--infT:light-dark(#FDEEE7,#3D2215);
+/* budget mensuel : mêmes codes que le synopsis (ETP orange, pluie cyan) */
+--etr:light-dark(#EA4F12,#FF7A45);--rech:light-dark(#06A93C,#3BD16C);--snow:light-dark(#9CCBE6,#5D88A8);
+--run:light-dark(#8A9099,#6E757E);--temp:light-dark(#E50B14,#FF5A60)}
+
+/* Bahnschrift est une police variable : largeur par font-stretch, graisse libre.
+   Le texte courant est à 350 (le 400 paraît gras à l'écran aux petites tailles). */
+*{font-stretch:semi-condensed!important}
+h1,h2,aside h3,summary,.entete .carre{font-stretch:condensed!important}
+body{font:350 16px/1.55 var(--fTexte);color:var(--ink)}
+b,strong,th,label,dt{font-weight:600}
+button{font:600 15px var(--fTexte);border-radius:6px}
+h1,h2{font-family:var(--fTitre);font-weight:600;color:var(--titre);letter-spacing:0}
+h2{font-size:clamp(22px,3vw,28px)}
+aside h3{font:600 15px var(--fTitre);letter-spacing:.02em;color:var(--mut)}
+summary{font-family:var(--fTitre);font-weight:600;font-size:17px}
+
+/* ---- En-tête (diapo de contenu du ppt) ------------------------------ */
+header.entete{background:var(--bg);color:var(--ink);padding-bottom:clamp(16px,2.4vw,28px);border-bottom:1px solid var(--line)}
+.entete .haut{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(14px,2vw,22px)}
+.entete .cours{font-size:15px;color:var(--mut)}
+.entete .logo{height:40px;width:auto;display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}}
+:root[data-theme=dark] .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}
+.entete .titre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.entete .carres{display:flex;gap:6px}
+.entete .carre{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;color:#fff;font:600 21px/1 var(--fTitre)}
+.entete h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0}
+.entete .meta{margin:10px 0 6px;color:var(--mut);font-size:15px}
+.entete p.desc{margin:0;max-width:72ch;color:var(--ink)}
+
+/* ---- Pied de page ---------------------------------------------------- */
+footer.pied{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:14px}
+footer.pied .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---- Cartes et contrôles --------------------------------------------- */
+aside{background:var(--panel);border-radius:8px}
+.fb{background:var(--secT);border-radius:8px}
+.stats{border-radius:8px}
+.state{border-radius:6px}
+.state.eff{background:var(--waterL)}
+.state.inf{background:var(--infT)}
+.warn{background:var(--badT)}
+.ctl output{color:var(--waterD)}
+input[type=range]{accent-color:var(--waterD)}
+input[type=range]:focus-visible,button:focus-visible{outline-color:var(--sec)}
+button.main{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pressed=true],.vex button[aria-pressed=true]{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+
+/* Onglets et étapes : teinte de la section, comme les cartes du ppt */
+.tabs button{border-radius:8px}
+.tabs button[aria-selected=true]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.tabs button[aria-selected=true] small{color:var(--mut)}
+.steps button[aria-current=step]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.steps button.done::before{content:"✓ ";color:var(--ok)}
+
+/* Réponses du bloc guidé */
+.opts button.ok{background:var(--okT);border-color:var(--ok)}
+.opts button.bad{background:var(--badT);border-color:var(--acc)}
+
+/* Listes de questions : numéros dans la couleur de la section (plan du ppt) */
+.qs li::marker{color:var(--sec);font-family:var(--fTitre);font-weight:600}
+
+:root{--sec:#00B5EC;--secT:light-dark(#E5F6FD,color-mix(in srgb,#00B5EC 22%,#121417))}
+</style>
+</head>
+<body>
+<header class="band entete"><div class="in">
+<div class="haut"><span class="cours"><a href="../../index.html" style="color:inherit;text-decoration:none">Cours GLQ2601 · Hydrogéologie appliquée</a></span><img class="logo" src="data:image/png;base64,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" alt="Polytechnique Montréal"></div>
+<div class="titre"><span class="carres"><span class="carre" style="background:#00B5EC">1.5</span></span><h1>Séparation de l'hydrogramme</h1></div>
+<p class="meta"><a href="../../chapitre-1/index.html" style="color:inherit">Chapitre 1</a>, section 1.5</p>
+<p class="desc">Méthode du déplacement de la courbe de récession : à partir du débit d'une rivière, estimez le volume de recharge V<sub>r</sub> de l'aquifère pendant une crue, puis comparez-le à la vraie recharge.</p>
+</div></header>
+<main>
+<section class="band"><div class="in">
+<div class="tabs" role="tablist" aria-label="Exercice guidé et exploration libre">
+<button role="tab" id="tab1" aria-selected="true">Exercice guidé<small>Les 7 étapes de la méthode, une à la fois</small></button>
+<button role="tab" id="tab2" aria-selected="false">Exploration libre<small>Changer la crue et l'aquifère, tester la précision</small></button>
+</div>
+<nav class="steps" id="steps" aria-label="Étapes"></nav>
+<div class="lab">
+<div>
+<canvas id="gr" role="img" aria-label="Hydrogramme semi-logarithmique de 90 jours avec les droites de récession et la construction de la méthode"></canvas>
+<div class="legend">
+<span><i style="border-color:var(--water)"></i>Débit mesuré Q</span>
+<span><i style="border-color:var(--acc)"></i>Droites de récession (à glisser)</span>
+<span><i style="border-color:var(--mut);border-top-style:dashed"></i>Droites de référence</span>
+<span><i style="border-color:var(--waterL);border-top-width:8px"></i>Pluie</span>
+</div>
+<p class="note" id="hint">Glissez une droite pour la monter ou la descendre ; glissez la poignée ronde pour changer leur pente commune.</p>
+</div>
+<aside id="q" aria-live="polite"></aside>
+<aside id="free" hidden>
+<h3>Crue</h3>
+<div class="ctl"><label for="P">Pluie de l'averse (2 jours)</label><output id="o-P"></output>
+<input type="range" id="P" min="10" max="80" step="5"></div>
+<h3>Aquifère</h3>
+<div class="chips" id="aq" role="group" aria-label="Réactivité de l'aquifère"></div>
+<div class="res">
+<div><b>t₁</b><span id="r-t1"></span></div><div><b>tc = 0,2144·t₁</b><span id="r-tc"></span></div>
+<div><b>Q<sub>A</sub></b><span id="r-qa"></span></div><div><b>Q<sub>B</sub></b><span id="r-qb"></span></div>
+<div class="big"><b>V<sub>r</sub> estimé = 2(Q<sub>B</sub> − Q<sub>A</sub>)·t₁ / 2,3026</b><span id="r-g"></span></div>
+<div class="big"><b>Recharge réelle de l'aquifère</b><span id="r-v"></span></div>
+<div class="big"><b>Écart de la méthode</b><span id="r-e"></span></div>
+</div>
+<div class="row"><button id="ref">Replacer les droites</button></div>
+</aside>
+</div>
+</div></section>
+<section class="band" id="qfree" style="border-top:1px solid var(--line)" hidden><div class="in">
+<h2>Questions d'exploration</h2>
+<ol class="qs">
+<li><b>Précision.</b> Avec les droites de référence, comparez V<sub>r</sub> estimé à la recharge réelle. La méthode surestime-t-elle ou sous-estime-t-elle la recharge ?</li>
+<li><b>Arbitraire du tracé.</b> Montez la droite d'après la crue juste assez pour que Q<sub>B</sub> augmente de 10 %. De combien V<sub>r</sub> change-t-il ? Pourquoi dit-on que la séparation des hydrogrammes est arbitraire (diapo 47) ?</li>
+<li><b>Réactivité de l'aquifère.</b> Passez d'un aquifère rapide à un aquifère lent. Que deviennent la pente des droites, t₁ et tc ? Pourquoi le débit de base d'un aquifère lent reste-t-il élevé plus longtemps ?</li>
+<li><b>Taille de la crue.</b> Doublez la pluie. Le pic de crue double-t-il ? Et V<sub>r</sub> ? Quelle fraction de la pluie devient recharge (comparez en mm sur les 50 km² du bassin) ?</li>
+</ol>
+</div></section>
+</main>
+<script>
+{
+const N=60,b=10,R0=0.2/365,AREA=6e6,AUP=40e6,KUP=2,KR=1,DT=0.02,ZB=2.2,L=150,TEND=30,REC=0.1,XV=80,DEXT=2.5;
+const stage=Q=>Math.min(0.2+0.3*Math.pow(Math.max(Q,0),0.6),ZB-0.1);
+const ground=x=>ZB+0.012*x;
+const HR0=stage(0);
+
+/* Un pas implicite (Euler arrière) de l'équation de Boussinesq, Picard sur T = K·(h + b).
+   h : charges aux nœuds 0..n (nœud 0 = rive, nœud n = ligne de partage), modifiées sur place.
+   o : {K (m/j), n, dx, Hr, C (m/j, conductance du lit par m de rive), I (m/j), ETm (m/j), dext, lin, gr(x)} */
+function bstep(h,dt,o){
+  const n=h.length-1,dx=o.dx,ne=o.n,old=Float64Array.from(h);
+  const A=new Float64Array(n+1),B=new Float64Array(n+1),C=new Float64Array(n+1),D=new Float64Array(n+1),Tf=new Float64Array(n);
+  const et=new Float64Array(n+1);
+  for(let i=0;i<=n;i++){const d=o.gr(i*dx)-old[i];et[i]=o.ETm>0?o.ETm*Math.max(0,Math.min(1,1-d/o.dext)):0}
+  for(let it=0;it<(o.lin?1:3);it++){
+    for(let i=0;i<n;i++)Tf[i]=o.lin?o.K*b:o.K*Math.max(0.1,((h[i]+h[i+1])/2+b));
+    for(let i=0;i<=n;i++){
+      const w=(i==0||i==n)?dx/2:dx,s=ne*w/dt;
+      const tl=i>0?Tf[i-1]/dx:0,tr=i<n?Tf[i]/dx:0;
+      A[i]=-tl;C[i]=-tr;B[i]=s+tl+tr;D[i]=s*old[i]+(o.I-et[i])*w;
+      if(i==0){B[0]+=o.C;D[0]+=o.C*o.Hr}
+    }
+    const x=thomas(A,B,C,D);for(let i=0;i<=n;i++)h[i]=x[i];
+  }
+  let etm=0;for(let i=0;i<=n;i++)etm+=et[i]*((i==0||i==n)?dx/2:dx);
+  return etm/(n*dx); // ET moyenne sur la bande (m/j)
+}
+function thomas(A,B,C,D){const n=B.length,c=new Float64Array(n),d=new Float64Array(n),x=new Float64Array(n);
+  c[0]=C[0]/B[0];d[0]=D[0]/B[0];
+  for(let i=1;i<n;i++){const m=B[i]-A[i]*c[i-1];c[i]=C[i]/m;d[i]=(D[i]-A[i]*d[i-1])/m}
+  x[n-1]=d[n-1];for(let i=n-2;i>=0;i--)x[i]=d[i]-c[i]*x[i+1];return x}
+
+/* Simulation complète de l'épisode : p = {K (m/s), n, f, P, d, t0, C (m/j), ET (mm/j), lin} */
+function simulate(p){
+  const Kd=p.K*86400,dx=L/N,h=new Float64Array(N+1).fill(HR0),nst=Math.round(TEND/DT),every=Math.round(REC/DT);
+  const base={K:Kd,n:p.n,dx,C:p.C,ETm:(p.ET||0)/1000,dext:DEXT,lin:p.lin,gr:ground,Hr:HR0};
+  const clip=()=>{for(let i=0;i<=N;i++)h[i]=Math.min(h[i],ground(i*dx)-0.05)};
+  // mise à l'équilibre : recharge moyenne R0, ET, rivière à l'étiage
+  for(let s=0;s<4000;s++){bstep(h,5,{...base,I:R0});clip()}
+  const h0=Float32Array.from(h);
+  const store=()=>{let s=0;for(let i=1;i<=N;i++)s+=(h[i]+h[i-1])/2*dx;return p.n*s/L};
+  const S0=store();
+  const Pat=t=>t>=p.t0&&t<p.t0+p.d?p.P:0;
+  let Sr=0,Su=0,Hr=HR0,Qc=0,et=0;const fr=[];
+  const Gof=()=>p.C*(h[0]-Hr)*AREA/L/86400;
+  const push=t=>{const P=Pat(t-1e-9);fr.push({t,P,Qc,Hr,G:Gof(),S:(store()-S0)*1000,I:p.f*P,ET:et*1000,h:Float32Array.from(h)})};
+  et=bstep(Float64Array.from(h),1e-9,{...base,I:0}); // ET initiale (diagnostic)
+  push(0);
+  for(let s=1;s<=nst;s++){
+    const t0=(s-1)*DT,P=Pat(t0)/1000,I=p.f*P;
+    Sr+=DT*((1-p.f)*P*AREA-Sr/KR);Su+=DT*((1-p.f)*P*AUP-Su/KUP);Qc=(Sr/KR+Su/KUP)/86400;Hr=stage(Qc);
+    et=bstep(h,DT,{...base,Hr,I});clip();
+    if(s%every==0)push(s*DT);
+  }
+  const T=Kd*b;
+  const iv=Math.round(80/dx);let zp=0;for(const f of fr)for(let i=0;i<=iv;i++)zp=Math.max(zp,f.h[i],f.Hr);
+  return {fr,h0,dx,T,a:Math.PI**2*T/(4*p.n*L*L),Hmax:Math.max(...fr.map(f=>f.Hr)),zProc:zp,p};
+}
+if(typeof module!=='undefined')module.exports={bstep,simulate,stage,ground,HR0,N,b,L,DT};
+
+/* Hydrogramme synthétique : aquifère diffusif (Rorabaugh) + ruissellement. p = {t1, P, d, t0, f} */
+function simHyd(p){
+  const A=50e6,Lq=300,ne=0.2,Nn=60,dx=Lq/Nn,bb=10,dt=0.05,TE=90,G0=0.5,ku=2,kr=1.5;
+  const a=Math.LN10/p.t1,T=a*4*ne*Lq*Lq/Math.PI**2;
+  const toQ=q=>q*A/Lq/86400; // flux par m de rive (m²/j), 2 rives
+  const H0=G0*86400*Lq/(A*T*Math.PI/(2*Lq));
+  const h=new Float64Array(Nn+1);for(let i=0;i<=Nn;i++)h[i]=H0*Math.sin(Math.PI*i*dx/(2*Lq));
+  let Su=0,Sr=0,V=0;const out=[];
+  const o={K:T/bb,n:ne,dx,C:1e7,ETm:0,dext:1,lin:true,gr:()=>1e9,Hr:0};
+  const Pat=t=>t>=p.t0&&t<p.t0+p.d?p.P/1000:0;
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let s=0;s*dt<=TE+1e-9;s++){
+    const t=s*dt;
+    if(s%5==0){const G=toQ(o.K*bb*(h[1]-h[0])/dx),Qr=Sr/kr/86400;out.push({t,G,Qr,Q:(G+Qr)*(1+0.03*(rnd()-0.5)),P:Pat(t)*1000})}
+    const P=Pat(t);Su+=dt*(p.f*P-Su/ku);Sr+=dt*((1-p.f)*P*A-Sr/kr);const I=Su/ku;V+=I*A*dt;
+    bstep(h,dt,{...o,I});
+  }
+  const pre=t=>G0*Math.exp(-a*t);
+  const g80=out[Math.round(80/0.25)].G,post=t=>g80*Math.exp(-a*(t-80));
+  return {out,a,t1:p.t1,pre,post,V,A,p};
+}
+function method(sim,pre,post,t1){ // applique les étapes 2 à 7
+  const pk=sim.out.reduce((m,d)=>d.Q>m.Q?d:m),tc=0.2144*t1,tx=pk.t+tc,QA=pre(tx),QB=post(tx);
+  return {tp:pk.t,tc,tx,QA,QB,G:2*(QB-QA)*t1*86400/2.3026};
+}
+
+const $=id=>document.getElementById(id);
+const loc=(x,d=2)=>(Math.abs(x)<0.5*10**-d?0:x).toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sig=(x,d=3)=>x.toLocaleString('fr-CA',{maximumSignificantDigits:d});
+const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:NaN};
+const vol=v=>sig(v/1e6,3)+' Mm³ ('+loc(v/50e6*1000,1)+' mm)';
+const AQ=[['Rapide',30],['Moyen',50],['Lent',90]];
+
+/* état */
+let mode=1,cur=0;
+const S={P:40,aq:1};
+let sim,ref;            // simulation et droites de référence
+const LN={m:0,bA:0,bB:0}; // droites de l'étudiant : log10 Q = b + m·t
+const ans={};           // réponses du bloc 1
+function run(t1,P){sim=simHyd({t1,P,d:2,t0:20,f:0.35});ref={m:-1/t1,bA:Math.log10(sim.pre(0)),bB:Math.log10(sim.post(0))}}
+const lineQ=(b,t)=>10**(b+LN.m*t);
+const tp=()=>sim.out.reduce((a,d)=>d.Q>a.Q?d:a).t;
+function mine(){const t1=-1/LN.m,tc=0.2144*t1,tx=tp()+tc,QA=lineQ(LN.bA,tx),QB=lineQ(LN.bB,tx);return{t1,tc,tx,QA,QB,G:2*(QB-QA)*t1*86400/2.3026}}
+function placeStart(){LN.m=-1/80;LN.bA=Math.log10(sim.pre(0))+0.25;LN.bB=Math.log10(sim.post(0))-0.35}
+function placeRef(){Object.assign(LN,ref)}
+
+/* graphique */
+const gr=$('gr');let geo;
+function draw(){
+  const[g,W,H]=fit(gr);const C={};for(const k of['ink','mut','line','water','waterL','acc','bg','band'])C[k]=css('--'+k);
+  const m={l:56,r:16,t:40,b:34},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const qs=sim.out.map(d=>d.Q),lo=Math.floor(Math.log10(Math.min(...qs))),hi=Math.ceil(Math.log10(Math.max(...qs))+0.05);
+  const X=t=>m.l+t/90*pw,Y=q=>m.t+ph-(Math.log10(q)-lo)/(hi-lo)*ph,Yl=l=>m.t+ph-(l-lo)/(hi-lo)*ph;
+  geo={X,Y,Yl,m,pw,ph,lo,hi,T:px=>(px-m.l)/pw*90,Lg:py=>lo+(m.t+ph-py)/ph*(hi-lo)};
+  g.font='13px "Bahnschrift SemiCondensed","Barlow Semi Condensed",system-ui';
+  // grille log
+  for(let e=lo;e<=hi;e++){for(let k=1;k<10;k++){const l=e+Math.log10(k);if(l>hi)break;g.strokeStyle=C.line;g.lineWidth=k==1?1.2:0.5;g.beginPath();g.moveTo(m.l,Yl(l));g.lineTo(m.l+pw,Yl(l));g.stroke()}
+    g.fillStyle=C.mut;g.textAlign='right';g.fillText(sig(10**e,1),m.l-6,Yl(e)+4)}
+  g.textAlign='center';for(let d=0;d<=90;d+=10){g.fillStyle=C.mut;g.fillText(d+' j',X(d),H-m.b+18)}
+  g.textAlign='left';g.fillStyle=C.water;g.fillText('Q (m³/s), échelle log',4,14);
+  // pluie
+  g.fillStyle=C.waterL;for(const d of sim.out)if(d.P>0)g.fillRect(X(d.t),m.t-34,pw/90*0.25+0.5,d.P/80*26);
+  g.save();g.beginPath();g.rect(m.l,m.t,pw,ph);g.clip();
+  // référence
+  const showRef=mode==2||(mode==1&&ans.lines);
+  if(showRef){g.setLineDash([6,5]);g.strokeStyle=C.mut;g.lineWidth=1.5;for(const b of[ref.bA,ref.bB]){g.beginPath();g.moveTo(X(0),Yl(b));g.lineTo(X(90),Yl(b+ref.m*90));g.stroke()}g.setLineDash([])}
+  // débit
+  g.strokeStyle=C.water;g.lineWidth=2.2;g.beginPath();sim.out.forEach((d,i)=>{const x=X(d.t),y=Y(d.Q);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  // droites de l'étudiant
+  g.strokeStyle=C.acc;g.lineWidth=2.5;for(const b of[LN.bA,LN.bB]){g.beginPath();g.moveTo(X(0),Yl(b));g.lineTo(X(90),Yl(b+LN.m*90));g.stroke()}
+  g.fillStyle=C.acc;g.beginPath();g.arc(X(85),Yl(LN.bA+LN.m*85),8,0,7);g.fill();
+  g.fillStyle=C.bg;g.beginPath();g.arc(X(85),Yl(LN.bA+LN.m*85),3,0,7);g.fill();
+  // construction
+  const r=mine(),show=k=>mode==2||(mode==1&&cur>=k);
+  const lab=(t,x,y,col,al='left')=>{g.font='700 14px "Bahnschrift SemiCondensed","Barlow Semi Condensed",system-ui';g.textAlign=al;g.lineWidth=4;g.strokeStyle=C.bg;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+  if(show(1)){ // un cycle log sur la droite B
+    const t0=10,l0=LN.bB+LN.m*t0,t1=t0+r.t1;g.strokeStyle=C.ink;g.lineWidth=1.3;g.setLineDash([3,3]);
+    g.beginPath();g.moveTo(X(t0),Yl(l0));g.lineTo(X(t1),Yl(l0));g.moveTo(X(t1),Yl(l0));g.lineTo(X(t1),Yl(l0-1));g.stroke();g.setLineDash([]);
+    lab('t₁',X((t0+t1)/2),Yl(l0)-6,C.ink,'center');lab('1 cycle log',X(t1)+6,Yl(l0-0.5),C.ink);}
+  const tpk=mode==1?ans.tp:tp();
+  if(tpk!=null&&show(3)){g.strokeStyle=C.band;g.lineWidth=1.8;g.beginPath();g.moveTo(X(tpk),m.t);g.lineTo(X(tpk),m.t+ph);g.stroke();lab('4',X(tpk)-14,m.t+16,C.band)}
+  const tx=mode==1?(ans.tx??null):r.tx;
+  if(tx!=null&&show(4)){g.strokeStyle=C.band;g.lineWidth=1.8;g.setLineDash([8,4]);g.beginPath();g.moveTo(X(tx),m.t);g.lineTo(X(tx),m.t+ph);g.stroke();g.setLineDash([]);lab('5',X(tx)+5,m.t+16,C.band);
+    if(show(5)){for(const[q,n]of[[lineQ(LN.bA,tx),'Q_A'],[lineQ(LN.bB,tx),'Q_B']]){g.fillStyle=C.band;g.beginPath();g.arc(X(tx),Y(q),6,0,7);g.fill();lab(n.replace('_',''),X(tx)+9,Y(q)+5,C.band)}}}
+  g.restore();
+}
+/* glisser les droites */
+let drag=null;
+gr.addEventListener('pointerdown',e=>{
+  if(mode==1&&cur>0&&cur!=3)return;
+  const r=gr.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,t=geo.T(px);
+  if(mode==1&&cur==3){ans.tpClick=t;stepAnswer();return}
+  const hx=geo.X(85),hy=geo.Yl(LN.bA+LN.m*85);
+  if(Math.hypot(px-hx,py-hy)<22)drag={k:'m'};
+  else{const dA=Math.abs(py-geo.Yl(LN.bA+LN.m*t)),dB=Math.abs(py-geo.Yl(LN.bB+LN.m*t));const k=dA<dB?'bA':'bB';if(Math.min(dA,dB)<28)drag={k,l0:geo.Lg(py),b0:L[k]}}
+  if(drag){gr.setPointerCapture(e.pointerId);gr.style.cursor='grabbing'}
+});
+gr.addEventListener('pointermove',e=>{if(!drag)return;const r=gr.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  if(drag.k=='m'){const t=Math.max(30,geo.T(px)),l=geo.Lg(py);LN.m=Math.min(-1/400,Math.max(-1/8,(l-LN.bA)/t))}
+  else LN[drag.k]=drag.b0+geo.Lg(py)-drag.l0;
+  refresh()});
+gr.addEventListener('pointerup',()=>{drag=null;gr.style.cursor='grab'});
+
+/* bloc 1 */
+const STEPS=[
+ {nm:'1. Droites',t:'Tracer les droites de récession',q:'Placez les deux droites rouges parallèles sur les récessions <b>avant</b> et <b>après</b> la crue (diapo 48, étape 1). Elles doivent suivre la partie droite de l\'hydrogramme en semi-log, loin du ruissellement.'},
+ {nm:'2. t₁',t:'Mesurer t₁',q:'Combien de jours faut-il à vos droites pour décroître d\'un cycle log (d\'un facteur 10) ?',inp:['t₁','j']},
+ {nm:'3. tc',t:'Calculer tc',q:'Calculez tc = 0,2144 · t₁.',inp:['tc','j']},
+ {nm:'4. Pic',t:'Repérer le pic de crue',q:'Cliquez sur l\'hydrogramme au moment du maximum de la crue.'},
+ {nm:'5. Décaler',t:'Déplacer la verticale de tc',q:'À quel temps t se trouve la seconde verticale, décalée de tc après le pic ?',inp:['t','j']},
+ {nm:'6. Q<sub>A</sub>, Q<sub>B</sub>',t:'Lire Q<sub>A</sub> et Q<sub>B</sub>',q:'Lisez sur le graphique les débits où la seconde verticale coupe vos deux droites.',inp:['Q<sub>A</sub>','m³/s'],inp2:['Q<sub>B</sub>','m³/s']},
+ {nm:'7. V<sub>r</sub>',t:'Calculer la recharge V<sub>r</sub>',q:'Calculez V<sub>r</sub> = 2(Q<sub>B</sub> − Q<sub>A</sub>)·t₁ / 2,3026. Attention aux unités : t₁ est en jours et Q en m³/s (1 j = 86 400 s).',inp:['V<sub>r</sub>','m³']},
+ {nm:'Bilan',t:'Bilan'}];
+function expect(i){const r=mine();return[null,r.t1,0.2144*(ans.t1??r.t1),null,(ans.tp??tp())+(ans.tc??r.tc),null,null][i]}
+function stepAnswer(){
+  const s=STEPS[cur],r=mine();let ok,msg;
+  if(cur==0){const em=Math.abs(LN.m/ref.m-1),tpk=tp()+0.2144/(-ref.m),eA=Math.abs(LN.bA+LN.m*tpk-(ref.bA+ref.m*tpk)),eB=Math.abs(LN.bB+LN.m*tpk-(ref.bB+ref.m*tpk));
+    ok=em<0.25&&eA<0.1&&eB<0.1;ans.lines=true;
+    msg=ok?'Vos droites suivent bien les récessions. Les droites de référence sont en pointillé.':`Les droites de référence sont maintenant en pointillé. ${em>=0.25?'Votre pente est '+(Math.abs(LN.m)>Math.abs(ref.m)?'trop forte':'trop faible')+'. ':''}${eA>=0.1?'La droite d\'avant la crue est mal placée. ':''}${eB>=0.1?'La droite d\'après la crue est mal placée. ':''}Corrigez-les si vous le voulez, puis continuez.`}
+  else if(cur==3){const t=ans.tpClick,T=tp();ok=Math.abs(t-T)<=1;ans.tp=ok?T:null;msg=ok?`Oui, le pic est à t = ${loc(T,1)} j.`:`Le pic n'est pas là (vous avez cliqué à ${loc(t,1)} j). Cherchez le débit maximal.`;if(!ok){ans.fb={ok,msg};render();return}}
+  else if(cur==5){const a=num($('i1').value),b=num($('i2').value),qa=lineQ(LN.bA,ans.tx),qb=lineQ(LN.bB,ans.tx);ok=Math.abs(a/qa-1)<0.12&&Math.abs(b/qb-1)<0.12;
+    ans.QA=ok?a:qa;ans.QB=ok?b:qb;msg=ok?`Bonne lecture : Q<sub>A</sub> ≈ ${sig(qa)} m³/s et Q<sub>B</sub> ≈ ${sig(qb)} m³/s.`:`Sur vos droites, Q<sub>A</sub> ≈ ${sig(qa)} m³/s et Q<sub>B</sub> ≈ ${sig(qb)} m³/s. Sur une échelle log, chaque ligne de la grille entre deux puissances de 10 vaut 2, 3, 4… × la puissance inférieure.`}
+  else if(cur==6){const v=num($('i1').value),G=2*(ans.QB-ans.QA)*ans.t1*86400/2.3026;ok=Math.abs(v/G-1)<0.05;ans.G=G;
+    msg=(ok?'Exact : ':'Avec vos valeurs, ')+`V<sub>r</sub> = 2 × (${sig(ans.QB)} − ${sig(ans.QA)}) × ${loc(ans.t1,1)} j × 86 400 s/j / 2,3026 = <b>${sig(G,3)} m³</b>.${ok?'':' Vérifiez la conversion des jours en secondes.'}`}
+  else{const v=num($('i1').value),e=expect(cur);ok=Math.abs(v/e-1)<(cur==1?0.12:0.06);
+    const key=['','t1','tc','','tx'][cur];ans[key]=ok?v:e;
+    if(cur==1)msg=ok?`Oui, vos droites perdent un cycle log en ${loc(e,0)} jours environ.`:`Sur vos droites, un cycle log prend ${loc(e,0)} jours. Le crochet t₁ sur le graphique le montre.`;
+    if(cur==2)msg=(ok?'Exact : ':'')+`tc = 0,2144 × ${loc(ans.t1,1)} = ${loc(e,1)} j.`;
+    if(cur==4)msg=(ok?'Exact : ':'')+`t = ${loc(ans.tp,1)} + ${loc(ans.tc,1)} = ${loc(e,1)} j.`}
+  ans.fb={ok,msg};ans.done=ans.done||{};ans.done[cur]=true;render();
+}
+function render(){
+  $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" ${i==cur?'aria-current="step"':''} class="${ans.done&&ans.done[i]?'done':''}">${s.nm}</button>`).join('');
+  const s=STEPS[cur];
+  if(cur==7){const V=sim.V,G=ans.G??mine().G,e=G/V-1;
+    $('q').innerHTML=`<h2>Bilan</h2><div class="res">
+<div><b>t₁</b><span>${loc(ans.t1??mine().t1,1)} j</span></div><div><b>tc</b><span>${loc(ans.tc??mine().tc,1)} j</span></div>
+<div><b>Q<sub>A</sub></b><span>${sig(ans.QA??0)} m³/s</span></div><div><b>Q<sub>B</sub></b><span>${sig(ans.QB??0)} m³/s</span></div>
+<div class="big"><b>Votre recharge V<sub>r</sub></b><span>${vol(G)}</span></div>
+<div class="big"><b>Recharge réelle de l'aquifère (modèle)</b><span>${vol(V)}</span></div>
+<div class="big"><b>Écart</b><span>${(e>0?'+':'')+loc(100*e,0)} %</span></div></div>
+<p>La méthode suppose une recharge instantanée au moment du pic et un aquifère qui se vidange de façon exponentielle. Le tracé des droites est un choix de l'opérateur : c'est pourquoi la séparation est « arbitraire et peu précise » (diapo 47).</p>
+<div class="row"><button id="again">Recommencer</button><button id="go2" class="main">Passer à l'exploration libre</button></div>`;
+    $('again').onclick=()=>{for(const k in ans)delete ans[k];cur=0;placeStart();render()};$('go2').onclick=()=>setMode(2);draw();return}
+  const fb=ans.done&&ans.done[cur]||ans.fb&&cur==3?ans.fb:null;
+  const inp=(d,id)=>d?`<div class="inp"><label for="${id}">${d[0]} =</label><input id="${id}" inputmode="decimal" autocomplete="off"><span>${d[1]}</span></div>`:'';
+  $('q').innerHTML=`<small style="color:var(--mut)">Étape ${cur+1} sur 7 · diapo 48</small><h2>${s.t}</h2><p>${s.q}</p>${inp(s.inp,'i1')}${inp(s.inp2,'i2')}
+${fb&&ans.fbStep==cur?`<div class="fb ${fb.ok?'ok':'bad'}"><b>${fb.ok?'Exact.':'Pas tout à fait.'}</b>${fb.msg}</div>`:''}
+<div class="row"><button id="prev" ${cur?'':'disabled'}>Précédent</button>${cur==3?'':`<button id="chk">Vérifier</button>`}<button id="next" class="main">Étape suivante</button></div>`;
+  if($('chk'))$('chk').onclick=()=>{ans.fbStep=cur;stepAnswer()};
+  $('prev').onclick=()=>{cur--;render()};
+  $('next').onclick=()=>{if(!(ans.done&&ans.done[cur])){ans.fbStep=cur;if(cur==3){ans.tpClick=tp();}stepAnswer();if(cur==3&&ans.tp==null)return}cur++;ans.fbStep=-1;render()};
+  for(const id of['i1','i2'])if($(id))$(id).onkeydown=e=>{if(e.key=='Enter'){ans.fbStep=cur;stepAnswer()}};
+  draw();
+}
+/* bloc 2 */
+function free(){
+  $('o-P').textContent=S.P+' mm';$('P').value=S.P;
+  $('aq').innerHTML=AQ.map((a,i)=>`<button data-i="${i}" aria-pressed="${i==S.aq}">${a[0]} (t₁ ≈ ${a[1]} j)</button>`).join('');
+  const r=mine(),e=r.G/sim.V-1;
+  $('r-t1').textContent=loc(r.t1,1)+' j';$('r-tc').textContent=loc(r.tc,1)+' j';
+  $('r-qa').textContent=sig(r.QA)+' m³/s';$('r-qb').textContent=sig(r.QB)+' m³/s';
+  $('r-g').textContent=vol(r.G);$('r-v').textContent=vol(sim.V);$('r-e').textContent=(e>0?'+':'')+loc(100*e,0)+' %';
+  draw();
+}
+$('P').oninput=e=>{S.P=+e.target.value;run(AQ[S.aq][1],S.P);placeRef();free()};
+$('aq').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.aq=+i;run(AQ[S.aq][1],S.P);placeRef();free()};
+$('ref').onclick=()=>{placeRef();free()};
+function refresh(){mode==1?draw():free()}
+function setMode(m){mode=m;$('tab1').setAttribute('aria-selected',m==1);$('tab2').setAttribute('aria-selected',m==2);
+  for(const[id,v]of[['steps',1],['q',1],['free',2],['qfree',2]])$(id).hidden=m!=v;
+  try{history.replaceState(null,'',m==2?'#exploration':location.pathname+location.search)}catch(e){}
+  if(m==1){run(50,40);if(cur==0&&!ans.lines)placeStart();render()}else{run(AQ[S.aq][1],S.P);placeRef();free()}}
+$('tab1').onclick=()=>setMode(1);$('tab2').onclick=()=>setMode(2);
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;let mx=0;while(ans.done&&ans.done[mx])mx++;if(i>mx)return;cur=i;ans.fbStep=-1;render()};
+run(50,40);placeStart();
+setMode(location.hash=='#exploration'?2:1);
+const ro=new ResizeObserver(()=>draw());ro.observe(gr);
+}
+</script>
+<footer class="band pied"><div class="in"><span>GLQ2601 · Hydrogéologie appliquée · Chapitre 1</span><span>Polytechnique Montréal · Hiver 2027</span></div></footer>
+</body>
+</html>

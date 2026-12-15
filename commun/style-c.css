@@ -1,0 +1,86 @@
+/* =====================================================================
+   GLQ2601 · Thème « style C » des simulateurs
+   Harmonisé avec les présentations (ppt 2027) et le synopsis LaTeX :
+   - police Bahnschrift (Windows) ; Barlow en secours sur Mac/Linux ;
+   - couleurs du logo Polytechnique par section (cyan, vert, orange, rouge) ;
+   - en-tête blanc : logo, carré de section numéroté, titre condensé ;
+   - cartes gris pâle ou teintées, sans bordure ni liseré.
+   Injecté à la fin de la feuille de style de chaque page par outils\harmoniser.ps1 :
+   il ne fait que redéfinir des variables et des règles existantes.
+   --sec et --secT (couleur et teinte de la section) sont fixées par page.
+   ===================================================================== */
+:root{
+--fTexte:Bahnschrift,"Barlow Semi Condensed",system-ui,sans-serif;
+--fTitre:Bahnschrift,"Barlow Condensed",sans-serif;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#262626,#ECEDEF);--mut:light-dark(#6B7280,#A3A9B1);
+--titre:light-dark(#111111,#FFFFFF);
+--line:light-dark(#E3E3E3,#2C3036);--panel:light-dark(#F2F4F7,#1B1E23);
+--water:light-dark(#0090C8,#33B8EA);--waterL:light-dark(#E5F6FD,#0E3445);
+--waterD:light-dark(#0A6F9A,#33B8EA);--surWater:light-dark(#ffffff,#0B1418);
+--store:light-dark(rgba(0,144,200,.26),rgba(51,184,234,.30));
+--dot:light-dark(#0A6F9A,#D8F1FB);
+--acc:light-dark(#E50B14,#FF5A60);--inf:light-dark(#EA4F12,#FF7A45);
+--band:light-dark(#262626,#ECEDEF);
+--ok:light-dark(#06A93C,#3BD16C);--okT:light-dark(#E6F6EC,#123A20);
+--badT:light-dark(#FDE7E8,#3D1517);--infT:light-dark(#FDEEE7,#3D2215);
+/* budget mensuel : mêmes codes que le synopsis (ETP orange, pluie cyan) */
+--etr:light-dark(#EA4F12,#FF7A45);--rech:light-dark(#06A93C,#3BD16C);--snow:light-dark(#9CCBE6,#5D88A8);
+--run:light-dark(#8A9099,#6E757E);--temp:light-dark(#E50B14,#FF5A60)}
+
+/* Bahnschrift est une police variable : largeur par font-stretch, graisse libre.
+   Le texte courant est à 350 (le 400 paraît gras à l'écran aux petites tailles). */
+*{font-stretch:semi-condensed!important}
+h1,h2,aside h3,summary,.entete .carre{font-stretch:condensed!important}
+body{font:350 16px/1.55 var(--fTexte);color:var(--ink)}
+b,strong,th,label,dt{font-weight:600}
+button{font:600 15px var(--fTexte);border-radius:6px}
+h1,h2{font-family:var(--fTitre);font-weight:600;color:var(--titre);letter-spacing:0}
+h2{font-size:clamp(22px,3vw,28px)}
+aside h3{font:600 15px var(--fTitre);letter-spacing:.02em;color:var(--mut)}
+summary{font-family:var(--fTitre);font-weight:600;font-size:17px}
+
+/* ---- En-tête (diapo de contenu du ppt) ------------------------------ */
+header.entete{background:var(--bg);color:var(--ink);padding-bottom:clamp(16px,2.4vw,28px);border-bottom:1px solid var(--line)}
+.entete .haut{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:clamp(14px,2vw,22px)}
+.entete .cours{font-size:15px;color:var(--mut)}
+.entete .logo{height:40px;width:auto;display:block}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}}
+:root[data-theme=dark] .entete .logo{background:#fff;border-radius:6px;padding:4px 8px;height:44px}
+.entete .titre{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.entete .carres{display:flex;gap:6px}
+.entete .carre{display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;color:#fff;font:600 21px/1 var(--fTitre)}
+.entete h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0}
+.entete .meta{margin:10px 0 6px;color:var(--mut);font-size:15px}
+.entete p.desc{margin:0;max-width:72ch;color:var(--ink)}
+
+/* ---- Pied de page ---------------------------------------------------- */
+footer.pied{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding-block:14px}
+footer.pied .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---- Cartes et contrôles --------------------------------------------- */
+aside{background:var(--panel);border-radius:8px}
+.fb{background:var(--secT);border-radius:8px}
+.stats{border-radius:8px}
+.state{border-radius:6px}
+.state.eff{background:var(--waterL)}
+.state.inf{background:var(--infT)}
+.warn{background:var(--badT)}
+.ctl output{color:var(--waterD)}
+input[type=range]{accent-color:var(--waterD)}
+input[type=range]:focus-visible,button:focus-visible{outline-color:var(--sec)}
+button.main{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pressed=true],.vex button[aria-pressed=true]{background:var(--waterD);border-color:var(--waterD);color:var(--surWater)}
+
+/* Onglets et étapes : teinte de la section, comme les cartes du ppt */
+.tabs button{border-radius:8px}
+.tabs button[aria-selected=true]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.tabs button[aria-selected=true] small{color:var(--mut)}
+.steps button[aria-current=step]{background:var(--secT);border-color:var(--sec);color:var(--titre)}
+.steps button.done::before{content:"✓ ";color:var(--ok)}
+
+/* Réponses du bloc guidé */
+.opts button.ok{background:var(--okT);border-color:var(--ok)}
+.opts button.bad{background:var(--badT);border-color:var(--acc)}
+
+/* Listes de questions : numéros dans la couleur de la section (plan du ppt) */
+.qs li::marker{color:var(--sec);font-family:var(--fTitre);font-weight:600}

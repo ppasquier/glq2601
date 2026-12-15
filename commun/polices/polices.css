@@ -1,0 +1,6 @@
+/* Barlow (licence SIL OFL, voir OFL.txt) : police de secours quand Bahnschrift (Windows) est absente.
+   Le navigateur ne télécharge ces fichiers que s'il en a besoin. */
+@font-face{font-family:"Barlow Semi Condensed";font-weight:400;font-display:swap;src:local("Barlow Semi Condensed"),url(BarlowSemiCondensed-Regular.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:local("Barlow Semi Condensed SemiBold"),url(BarlowSemiCondensed-SemiBold.ttf) format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:local("Barlow Semi Condensed Bold"),url(BarlowSemiCondensed-Bold.ttf) format("truetype")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:local("Barlow Condensed SemiBold"),url(BarlowCondensed-SemiBold.ttf) format("truetype")}
