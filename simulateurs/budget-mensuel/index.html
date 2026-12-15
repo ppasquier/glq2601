@@ -376,7 +376,7 @@ function stepsDef(){const th=B.th,r=B.rows;
    why:()=>`ETP = 16 × (${loc(th.Lh[6],2)}/12) × (31/30) × (10 × ${loc(B.T[6],1)} / ${loc(th.I,1)})<sup>${loc(th.al,3)}</sup> = <b>${loc(th.etp[6],0)} mm</b>. La courbe d'ETP apparaît sur le graphique.`},
   {nm:'2. Recharge',mo:3,lv:2,t:'Quand la nappe se recharge-t-elle ?',q:'Regardez P, la température et l\'ETP. En quel mois l\'infiltration efficace I vers la nappe est-elle la plus forte ?',opts:['Janvier','Avril','Juillet','Octobre'],ans:[0,3,6,9].indexOf(mi),
    why:()=>`C'est en ${MN[mi]} (${loc(r[mi].I)} mm). La neige accumulée tout l'hiver (${loc(r[2].snow)} mm d'eau fin mars) fond d'un coup quand T passe au-dessus de 0 °C, alors que l'ETP est encore faible : le sol est saturé et le surplus s'infiltre.`},
-  {nm:'3. ETR',mo:7,lv:3,t:'L\'été : ETR ou ETP ?',q:'En août, l\'évapotranspiration réelle ETR est…',opts:['Égale à l\'ETP','Plus petite que l\'ETP','Plus grande que l\'ETP'],ans:au.etr>au.etp-1?0:1,
+  {nm:'3. ETR',mo:7,lv:3,t:'L\'été : ETR ou ETP ?',q:`En août, l'évapotranspiration réelle ETR est…<div class="given">Août : P = ${loc(au.P)} mm (aucune neige) · ETP = ${loc(au.etp)} mm<br>Eau dans le sol à la fin de juillet : ${loc(r[6].sm)} mm, pour une réserve utile de ${SOLS[1][1]} mm</div>Si P ≥ ETP, la pluie suffit. Sinon, les plantes puisent dans la réserve du sol, mais de plus en plus difficilement à mesure qu'elle se vide (Thornthwaite–Mather).`,opts:['Égale à l\'ETP','Plus petite que l\'ETP','Plus grande que l\'ETP'],ans:au.etr>au.etp-1?0:1,
    why:()=>`En août, ETP = ${loc(au.etp)} mm mais ETR = ${loc(au.etr)} mm. La pluie (${loc(au.P)} mm) ne suffit plus et la réserve du sol s'épuise : les plantes ne trouvent pas toute l'eau demandée (diapos 32 et 33). L'ETR ne peut jamais dépasser l'ETP.`},
   {nm:'4. ΔS',mo:7,lv:4,t:'Le stock d\'eau en août',q:'En août, la variation d\'emmagasinement ΔS du bassin (neige + sol + nappe) est…',opts:['Positive','À peu près nulle','Négative'],ans:au.dS>3?0:au.dS<-3?2:1,
    why:()=>`ΔS = P − Q − Q<sub>g</sub> − ETR = ${loc(au.P)} − ${loc(au.Q)} − ${loc(au.G)} − ${loc(au.etr)} = <b>${loc(au.dS)} mm</b>. Le sol s'assèche et la nappe se vidange vers la rivière (débit de base Q<sub>g</sub>).`},
@@ -388,6 +388,7 @@ function render(){
   calc('mtl',1,0);STEPS=stepsDef();
   $('steps').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" ${i==cur?'aria-current="step"':''} class="${got[i]!=null?'done':''}">${s.nm}</button>`).join('');
   const s=STEPS[cur];lay=0;for(let i=0;i<STEPS.length-1;i++)if(got[i]!=null)lay=Math.max(lay,STEPS[i].lv);
+  if(s.lv)lay=Math.max(lay,s.lv-1); // les données des étapes précédentes restent visibles, même si on les a sautées
   if(cur==STEPS.length-1){lay=4;month=3;
     const n=got.filter((g,i)=>STEPS[i].opts?g===STEPS[i].ans:g===true).length;
     $('q').innerHTML=`<h2>Bilan</h2><p><b>${n} bonne${n>1?'s':''} réponse${n>1?'s':''} sur 5.</b></p>
