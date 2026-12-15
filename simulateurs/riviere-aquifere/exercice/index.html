@@ -203,7 +203,7 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <div>
 <div class="fig">
 <canvas id="sec" role="img" aria-label="Coupe d'une rive au moment de l'étape : rivière à gauche, aquifère avec trois piézomètres"></canvas>
-<div class="vex" id="ve" role="group" aria-label="Exagération verticale"></div>
+
 <div id="state" class="state" aria-live="polite" hidden></div>
 </div>
 <div class="scroll"><table>
@@ -308,12 +308,10 @@ const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).colo
 const frameAt=(sim,t)=>sim.fr[Math.max(0,Math.min(sim.fr.length-1,Math.round(t/REC)))];
 const hAt=(sim,f,x)=>{const u=x/sim.dx,i=Math.min(N-1,Math.floor(u)),w=u-i;return f.h[i]*(1-w)+f.h[i+1]*w};
 
-let VEX=20;
+const VEX=20;
 /* Exagération de l'eau seulement : la géométrie (sol, aquifère, piézomètres) reste à VEG ;
    la tranche où l'eau bouge (du fond du lit au haut de la berge) est dilatée à VEX. */
 const VEG=2;
-function veUI(el,redraw){const V=[5,10,20];const r=()=>{el.innerHTML='<span>Exagération de l\'eau</span>'+V.map(v=>`<button data-v="${v}" aria-pressed="${v==VEX}">×${v}</button>`).join('')};r();
-  el.onclick=e=>{const v=e.target.dataset.v;if(!v)return;VEX=+v;r();redraw()}}
 function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
 function pal(){const o={};for(const k of['sky','sat','unsat','soil','water','waterL','ink','mut','acc','inf','bg','line','store','clog'])o[k]=css('--'+k);return o}
 
@@ -321,7 +319,7 @@ function pal(){const o={};for(const k of['sky','sat','unsat','soil','water','wat
 function drawSec(c,sim,f,o={}){
   // échelle verticale par morceaux : géométrie à VEG, tranche de l'eau [zlo, zhi] à VEX
   const Wc=c.getBoundingClientRect().width,wc=Math.max(56,Wc*0.09),x0=wc+6,sx=(Wc-x0)/XV;
-  const top=14,zbot=-1.5,zlo=0,zhi=Math.min(ZB,Math.max(sim.Hmax,sim.zProc)+0.15),ztop=ground(XV)+0.6;
+  const top=14,zbot=-1.5,zlo=0,zhi=ZB,ztop=ground(XV)+0.6;
   const pg=sx*VEG,pw=sx*VEX;
   const hPlot=(zlo-zbot)*pg+(zhi-zlo)*pw+(ztop-zhi)*pg;
   c.style.height=Math.round(top+hPlot+24)+'px';
@@ -355,11 +353,12 @@ function drawSec(c,sim,f,o={}){
   if(cl>0.1){g.globalAlpha=cl;g.fillStyle=C.clog;g.fillRect(0,Y(0),X(0)+6,7);g.fillRect(X(0)-1,Y(ZB),7,Y(0)-Y(ZB));g.globalAlpha=1;
     lab('lit colmaté',X(0)/2,Y(0)+20,C.ink,'center','600 12px')}
   // ET prélevée à la nappe
-  if(sim.p.ET>0){let first=true;
+  if(sim.p.ET>0){const fl=[];
     for(let x=2;x<XV;x+=6){const hz=hAt(sim,f,x),d=ground(x)-hz,r=Math.max(0,Math.min(1,1-d/DEXT));if(r<0.08)continue;
       const y0=Y(hz)-3,y1=Math.max(Y(ground(x)),y0-14-26*r);g.strokeStyle=g.fillStyle=C.soil;g.lineWidth=1.5+2*r;
       g.beginPath();g.moveTo(X(x),y0);g.lineTo(X(x),y1+5);g.stroke();g.beginPath();g.moveTo(X(x),y1);g.lineTo(X(x)-4,y1+7);g.lineTo(X(x)+4,y1+7);g.fill();
-      if(first){lab('ET',X(x)+9,y1+8,C.soil,'left','700 13px');first=false}}}
+      fl.push([x,y1])}
+    if(fl.length){const[xm,ym]=fl.reduce((a,c)=>Math.abs(c[0]-XV/2)<Math.abs(a[0]-XV/2)?c:a);lab('ET',X(xm)+9,ym+8,C.soil,'left','700 13px')}}
   // niveaux d'étiage et de crue
   g.setLineDash([3,4]);g.lineWidth=1.3;g.strokeStyle=C.ink;
   for(const[z,t]of[[HR0,'étiage'],[sim.Hmax,'crue max.']]){g.beginPath();g.moveTo(2,Y(z));g.lineTo(X(0)-2,Y(z));g.stroke()}
@@ -378,7 +377,7 @@ function drawSec(c,sim,f,o={}){
     tri(px+16,Y(hz),C.water);
     const yl=Y(gz+0.35)-6;yl>top+14?lab(nm,px,yl):lab(nm,px+10,top+16,C.ink,'left');
   }
-  if(best>0.04)lab('Eau emmagasinée depuis t = 0',Math.min(X(bx+6),W-190),Y(sim.h0[Math.round(bx/sim.dx)])+22,C.ink,'left');
+  if(best>0.04)lab('Eau emmagasinée depuis t = 0',X(23),Y(hAt(sim,{h:sim.h0},23))+22,C.ink,'left');
   // flèche G
   if(o.arrow!==false){
     const G=f.G,mag=Math.abs(G);
@@ -391,6 +390,8 @@ function drawSec(c,sim,f,o={}){
       lab('Qg = '+loc(G,3)+' m³/s',X(5)+10,y+5,col,'left','700 14px');
     }
   }
+  // légende de la nappe initiale, juste sous la ligne pointillée (côté droit)
+  {const xl=XV-4,yl=Y(hAt(sim,{h:sim.h0},xl));lab('nappe à t = 0',X(xl),Math.min(bot-6,yl+15),C.mut,'right','600 12px')}
   // tranche dilatée : accolade discrète à droite
   const xb=W-6;g.strokeStyle=C.mut;g.lineWidth=1.2;g.beginPath();g.moveTo(xb-5,Y(zhi));g.lineTo(xb,Y(zhi));g.lineTo(xb,Y(zlo));g.lineTo(xb-5,Y(zlo));g.stroke();
   lab('eau ×'+VEX,xb-8,(Y(zhi)+Y(zlo))/2+4,C.mut,'right','600 12px');
@@ -399,7 +400,6 @@ function drawSec(c,sim,f,o={}){
   g.strokeStyle=C.mut;g.lineWidth=1;g.beginPath();g.moveTo(W-8-sx*20,bot+12);g.lineTo(W-8,bot+12);g.stroke();
   lab('20 m',W-8-sx*10,bot+8,C.mut,'center','12px');
   lab('Géométrie ×'+VEG+' · battement de l\'eau ×'+VEX+' (z = 0 à '+loc(zhi,1)+' m)'+' · base de l\'aquifère à z = −'+b+' m, hors cadre',6,H-6,C.mut,'left','12px');
-  lab('- - nappe à t = 0',W-8,top+12,C.mut,'right','12px');
 }
 
 /* Hydrogramme 0–30 j. o = {upto, cursor, pins, onPick} */
@@ -481,7 +481,7 @@ ${a==null?'':`<div class="fb"><b>${a==ok?'Exact.':'Pas tout à fait.'}</b>${s.wh
   $('q').querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||got[cur]!=null)return;got[cur]=+b.dataset.i;render()};
   $('prev').onclick=()=>{cur--;render()};$('next').onclick=()=>{cur++;render()};
 }
-veUI($('ve'),render);render();
+render();
 let roW=0;const ro=new ResizeObserver(()=>{const w=$('sec').clientWidth;if(w!==roW){roW=w;requestAnimationFrame(render)}});ro.observe($('sec'));
 }
 </script>
