@@ -405,13 +405,15 @@ function draw(){
 /* glisser les droites */
 let drag=null;
 gr.addEventListener('pointerdown',e=>{
-  if(mode==1&&cur>0&&cur!=3)return;
+  if(mode==1&&cur>=STEPS.length)return;   // bilan : rien à glisser
   const r=gr.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,t=geo.T(px);
-  if(mode==1&&cur==3){ans.tpClick=t;stepAnswer();return}
-  const hx=geo.X(85),hy=geo.Yl(LN.bA+LN.m*85);
+  // les droites et la poignée se glissent à toutes les étapes
+  const hx=geo.X(85),hy=geo.Yl(LN.bA+LN.m*85),tol=mode==1&&cur==3?14:28;
   if(Math.hypot(px-hx,py-hy)<22)drag={k:'m'};
-  else{const dA=Math.abs(py-geo.Yl(LN.bA+LN.m*t)),dB=Math.abs(py-geo.Yl(LN.bB+LN.m*t));const k=dA<dB?'bA':'bB';if(Math.min(dA,dB)<28)drag={k,l0:geo.Lg(py),b0:LN[k]}}
-  if(drag){gr.setPointerCapture(e.pointerId);gr.style.cursor='grabbing'}
+  else{const dA=Math.abs(py-geo.Yl(LN.bA+LN.m*t)),dB=Math.abs(py-geo.Yl(LN.bB+LN.m*t));const k=dA<dB?'bA':'bB';if(Math.min(dA,dB)<tol)drag={k,l0:geo.Lg(py),b0:LN[k]}}
+  if(drag){gr.setPointerCapture(e.pointerId);gr.style.cursor='grabbing';return}
+  // étape 4 : un clic ailleurs que sur une droite place le pic
+  if(mode==1&&cur==3){ans.tpClick=t;stepAnswer()}
 });
 gr.addEventListener('pointermove',e=>{if(!drag)return;const r=gr.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
   if(drag.k=='m'){const t=Math.max(30,geo.T(px)),l=geo.Lg(py);LN.m=Math.min(-1/400,Math.max(-1/8,(l-LN.bA)/t))}
