@@ -213,7 +213,6 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <canvas id="hyd" role="img" aria-label="Hydrogramme de la rivière tracé jusqu'au temps de l'étape"></canvas>
 <div class="legend">
 <span><i style="border-color:var(--water)"></i>Q rivière</span>
-<span><i style="border-color:var(--mut);border-top-style:dashed"></i>Ruissellement</span>
 <span><i style="border-color:var(--acc)"></i>Q<sub>g</sub>, débit de base (axe de droite)</span>
 </div>
 </div>
@@ -428,7 +427,6 @@ function drawHyd(c,sim,o={}){
   g.fillStyle=C.mut;g.textAlign='center';if(pm>1)g.fillText('Pluie P = '+pm+' mm/j',m.l+pw/2,14);
   const line=(arr,f,Yf,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();arr.forEach((d,i)=>{const x=X(d.t),y=Yf(f(d));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
   for(const p of o.pins||[]){line(p.sim.fr,d=>Math.max(0,d.Qc+d.G),Yq,p.col,1.5,[6,4]);line(p.sim.fr,d=>d.G,Yg,p.col,1.5,[2,3])}
-  line(fr,d=>d.Qc,Yq,C.mut,1.5,[5,4]);
   line(fr,d=>Math.max(0,d.Qc+d.G),Yq,C.water,2.8);
   line(fr,d=>d.G,Yg,C.acc,2.2);
   if(o.cursor!=null){const x=X(o.cursor);g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x,m.t-42);g.lineTo(x,m.t+ph);g.stroke();

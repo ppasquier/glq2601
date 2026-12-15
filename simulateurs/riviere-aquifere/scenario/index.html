@@ -206,7 +206,7 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <section class="band"><div class="in">
 <div class="tabs" role="tablist" aria-label="Exercice guidé et exploration libre">
 <button role="tab" id="tab1" aria-selected="true">Exercice guidé<small>Quatre moments d'une crue : prédire, puis vérifier</small></button>
-<button role="tab" id="tab2" aria-selected="false">Exploration libre<small>Changer la pluie et le matériau, comparer des courbes</small></button>
+<button role="tab" id="tab2" aria-selected="false">Exploration libre<small>Changer la pluie, l'ET et le matériau de l'aquifère</small></button>
 </div>
 <nav class="steps" id="steps" aria-label="Étapes de l'exercice"></nav>
 <div class="lab">
@@ -219,10 +219,9 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <output id="o-t"></output></div>
 <div id="state" class="state eff" aria-live="polite"></div>
 </div>
-<canvas id="hyd" role="img" aria-label="Hydrogramme sur 30 jours : pluie, débit de la rivière, ruissellement et débit de base, avec le curseur de temps"></canvas>
+<canvas id="hyd" role="img" aria-label="Hydrogramme sur 30 jours : pluie, débit de la rivière et débit de base, avec le curseur de temps"></canvas>
 <div class="legend">
 <span><i style="border-color:var(--water)"></i>Q rivière</span>
-<span><i style="border-color:var(--mut);border-top-style:dashed"></i>Ruissellement (local et amont)</span>
 <span><i style="border-color:var(--acc)"></i>Q<sub>g</sub>, débit de base (axe de droite)</span>
 <span><i style="border-color:var(--waterL);border-top-width:8px"></i>Pluie P</span>
 </div>
@@ -248,10 +247,6 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <h3>Aquifère</h3>
 <div class="chips" id="mats" role="group" aria-label="Matériau de l'aquifère"></div>
 <p class="note" id="mat"></p>
-<hr>
-<div class="row"><button id="pin">Garder cette courbe</button><button id="clr">Effacer</button></div>
-<ul class="pins" id="pins"></ul>
-<button id="reset">Réinitialiser</button>
 </aside>
 </div>
 </div></section>
@@ -262,7 +257,7 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <li><b>Avant et pendant la montée.</b> Placez le curseur à t = 1 j, puis à t = 3 j. Comparez le niveau de la rivière à celui de P₁. Dans quel sens l'eau s'écoule-t-elle à la rive dans chaque cas ? La rivière est-elle effluente ou influente ?</li>
 <li><b>Au pic de crue.</b> Jusqu'à quel piézomètre la crue se fait-elle sentir ? Où se trouve l'eau que la rivière a perdue pendant la montée (diapo 24) ?</li>
 <li><b>Pendant la récession.</b> Comparez le débit de base Q<sub>g</sub> au jour 1 et au jour 25. Pourquoi le débit de base d'un bassin versant change-t-il dans le temps (diapo 2) ?</li>
-<li><b>Effet du matériau.</b> Gardez la courbe du sable moyen, puis choisissez le sable fin et le silt. Comment le matériau de l'aquifère change-t-il l'échange pendant la crue et la forme de la récession ?</li>
+<li><b>Effet du matériau.</b> Comparez le sable moyen, le sable fin et le silt. Comment le matériau de l'aquifère change-t-il l'échange pendant la crue et la forme de la récession ?</li>
 </ol>
 </div></section>
 </main>
@@ -458,7 +453,6 @@ function drawHyd(c,sim,o={}){
   g.fillStyle=C.mut;g.textAlign='center';if(pm>1)g.fillText('Pluie P = '+pm+' mm/j',m.l+pw/2,14);
   const line=(arr,f,Yf,col,w,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();arr.forEach((d,i)=>{const x=X(d.t),y=Yf(f(d));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([])};
   for(const p of o.pins||[]){line(p.sim.fr,d=>Math.max(0,d.Qc+d.G),Yq,p.col,1.5,[6,4]);line(p.sim.fr,d=>d.G,Yg,p.col,1.5,[2,3])}
-  line(fr,d=>d.Qc,Yq,C.mut,1.5,[5,4]);
   line(fr,d=>Math.max(0,d.Qc+d.G),Yq,C.water,2.8);
   line(fr,d=>d.G,Yg,C.acc,2.2);
   if(o.cursor!=null){const x=X(o.cursor);g.strokeStyle=C.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(x,m.t-42);g.lineTo(x,m.t+ph);g.stroke();
@@ -542,9 +536,6 @@ function pinsUI(){$('pins').innerHTML=pins.map(p=>`<li><i style="border-color:${
 $('mats').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.m=+i;ui();run();draw()};
 for(const k of['P','D','ET'])$(k).oninput=e=>{S[k]=+e.target.value;ui();run();draw()};
 $('t').oninput=e=>{t=+e.target.value;stop();draw()};
-$('pin').onclick=()=>{if(pins.length>=4)pins.shift();pins.push({sim,col:PC[pins.length%4],lab:MAT[S.m][0]+' · P = '+S.P+' mm/j pendant '+loc(S.D,1)+' j · ET = '+loc(S.ET,1)+' mm/j'});pins.forEach((p,i)=>p.col=PC[i]);pinsUI();draw()};
-$('clr').onclick=()=>{pins=[];pinsUI();draw()};
-$('reset').onclick=()=>{Object.assign(S,DEF);t=1;pins=[];pinsUI();ui();run();draw()};
 const hyd=$('hyd');let drag=false;
 const pick=e=>{const r=hyd.getBoundingClientRect();t=Math.round(Math.max(0,Math.min(TEND,hyd._T(e.clientX-r.left)))*10)/10;stop();draw()};
 hyd.onpointerdown=e=>{if(mode!=2)return;drag=true;hyd.setPointerCapture(e.pointerId);pick(e)};
