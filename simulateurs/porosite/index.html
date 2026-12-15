@@ -523,7 +523,7 @@ function parcours(o){
   v.addEventListener('pointerdown',e=>{if(!o.actif(ctx))return;tient=true;try{v.setPointerCapture(e.pointerId)}catch(_){}pt('d',e);prog()});
   v.addEventListener('pointermove',e=>{if(tient){pt('m',e);prog()}});
   for(const q of['pointerup','pointercancel'])v.addEventListener(q,e=>{if(tient){tient=false;if(pt('u',e))panneau();prog()}});
-  if(o.entre)o.entre(ctx);tout();new ResizeObserver(graphe).observe($('gauche'));
+  ctx.prog=prog;ctx.tout=tout;if(o.entre)o.entre(ctx);tout();new ResizeObserver(graphe).observe($('gauche'));
   return ctx;
 }
 /* ---- géométrie des cartes ---- */
@@ -545,32 +545,71 @@ const repN=(S,q)=>{const m=[];for(const z of q){const v=lireS(S,z.k),p=(r,t)=>Ma
     const w=(z.p||[]).find(w=>p(w[0],.015));m.push(`${z.nm} : `+(w?w[1]:z.pc&&p(z.v/100,.03)?'donnez le résultat en %.':z.i))}
   return m.length?{ok:false,m:`<b>À revoir.</b><ul>${m.map(t=>`<li>${insec(t)}</li>`).join('')}</ul>`}:{ok:true}};
 const etapeN=(nm,q,ch,e)=>({nm,q,html:S=>ch.map(z=>champ(S,z.k,z.nm,z.u)).join(''),verif:S=>repN(S,ch),sol(S){for(const z of ch)ecrS(S,z.k,z.sol??z.v)},e});
-/* ---- classement : li = [[clé, nom]], op = [[valeur, texte]], bon = {clé: valeur}, ind = {clé: indice} ---- */
-const etapeC=(nm,q,li,op,bon,ind,e)=>({nm,q,html:S=>li.map(([k,n])=>segm(S,k,n,op)).join(''),
+/* ---- classement : li = [[clé, nom, choix propres (facultatif)]], op = [[valeur, texte]], bon = {clé: valeur}, ind = {clé: indice} ---- */
+const etapeC=(nm,q,li,op,bon,ind,e)=>({nm,q,html:S=>li.map(([k,n,p])=>segm(S,k,n,p||op)).join(''),
   verif(S){const m=li.filter(([k])=>lireS(S,k)!==bon[k]).map(([k,n])=>`<li>${insec(`${n} : ${lireS(S,k)?ind[k]:'choisissez une réponse.'}`)}</li>`);return m.length?{ok:false,m:`<b>À revoir.</b><ul>${m.join('')}</ul>`}:{ok:true}},
   sol(S){for(const k in bon)ecrS(S,k,bon[k])},e});
 /* ---- passerelle : un simulateur écrit pour page(o) devient le mode libre, g ajoute l'exercice guidé.
    g = {init()->S.g, f, etapes, bilan, fig(ctx), sous(ctx), bas(ctx), graph(ctx), actif(ctx), geste(t,x,y,ctx), act}.
-   Contrôles repris : curseurs, pastilles (chips) et choix (seg). Les questions de o.quiz restent dans le mode libre. ---- */
+   Contrôles repris : curseurs (avec lire et sur), pastilles (chips) et choix (seg). o.clic(x, y, S, t) reçoit t = 'd' (appui) ou 'm'. Les questions de o.quiz restent dans le mode libre. ---- */
 function pageGuidee(o,g){
   const l={};for(const c of o.ctrls)if(c.id)l[c.id]=c.val;Object.assign(l,structuredClone(o.etat||{}));
   const S={g:g.init(),l},f={...g.f};for(const c of o.ctrls)if(c.id&&c.f)f['l.'+c.id]=v=>c.f(v,S.l);
   const actifs=q=>Object.keys(q).every(k=>S.l[k]===q[k]);
-  parcours({fh:o.fh||440,aria:o.aria,S,f,etapes:g.etapes,bilan:g.bilan,explorer:o.explorer,hypo:o.hypo,quiz:o.quiz,
+  /* animation d'un curseur du mode libre (lire:1) */
+  let lec=null;const fin=()=>{if(lec){cancelAnimationFrame(lec.raf);lec=null;ctx.tout()}};
+  const lance=q=>{if(S.l[q.id]>=q.max-1e-9)S.l[q.id]=q.min;let x=S.l[q.id],t0=0;lec={q};const pasA=t=>{if(!lec)return;if(ctx.mode!=='l'){lec=null;return}x+=(q.max-q.min)*(t0?Math.min(.1,(t-t0)/1000):0)/(q.duree||10);t0=t;S.l[q.id]=Math.min(x,q.max);ctx.prog();if(x>=q.max){fin();return}lec.raf=requestAnimationFrame(pasA)};lec.raf=requestAnimationFrame(pasA)};
+  const ctx=parcours({fh:o.fh||440,aria:o.aria,S,f,etapes:g.etapes,bilan:g.bilan,explorer:o.explorer,hypo:o.hypo,quiz:o.quiz,
     zero(S){S.g=g.init()},
     libre:S=>o.ctrls.filter(c=>!c.si||c.si(S.l)).map(c=>{const i=o.ctrls.indexOf(c);
       if(c.chips)return `<div class="ctl">${c.lab?`<label>${c.lab}</label><span></span>`:''}<div class="chips">${c.chips.map((q,k)=>`<button data-act="puce" data-i="${i}" data-k="${k}" aria-pressed="${actifs(q[1])}">${q[0]}</button>`).join('')}</div>${c.note?`<small>${c.note}</small>`:''}</div>`;
-      return c.seg?segm(S,'l.'+c.id,c.lab,c.seg,c.col):curs(S,'l.'+c.id,c.lab,c.min,c.max,c.step,c.note)}).join(''),
-    act:{...g.act,puce(S,x,b){Object.assign(S.l,o.ctrls[+b.dataset.i].chips[+b.dataset.k][1])}},
-    change(x){if(x.mode==='l')for(const b of document.querySelectorAll('#pan [data-act=puce]'))b.setAttribute('aria-pressed',String(actifs(o.ctrls[+b.dataset.i].chips[+b.dataset.k][1])))},
+      return c.seg?segm(S,'l.'+c.id,c.lab,c.seg,c.col):curs(S,'l.'+c.id,c.lab,c.min,c.max,c.step,c.note).replace(/<\/div>$/,c.lire?`<button class="lire" data-act="lire" data-i="${i}">${lec?'❚❚ Pause':'▶ Animer'}</button></div>`:'</div>')}).join(''),
+    act:{...g.act,lire(S,x,b){if(lec){cancelAnimationFrame(lec.raf);lec=null}else lance(o.ctrls[+b.dataset.i])},puce(S,x,b){Object.assign(S.l,o.ctrls[+b.dataset.i].chips[+b.dataset.k][1])}},
+    change(x,cle){if(x.mode!=='l')return;if(lec&&cle==='l.'+lec.q.id)fin();const r=o.ctrls.find(c=>'l.'+c.id===cle);if(r&&r.sur)r.sur(S.l);for(const b of document.querySelectorAll('#pan [data-act=puce]'))b.setAttribute('aria-pressed',String(actifs(o.ctrls[+b.dataset.i].chips[+b.dataset.k][1])))},
     actif:x=>x.mode==='l'?!!o.clic:!!(g.actif&&g.actif(x)),
-    geste(t,x,y,q){if(q.mode!=='l')return g.geste(t,x,y,q);if(t!=='u')o.clic(x,y,S.l);return false},
+    geste(t,x,y,q){if(q.mode!=='l')return g.geste(t,x,y,q);if(t!=='u')o.clic(x,y,S.l,t);return false},
     fig:x=>x.mode==='l'?o.fig(o.calc(S.l),S.l):g.fig(x),
     sous(x){if(x.mode!=='l')return g.sous(x);const c=o.calc(S.l);
       return tuiles(o.stats.map((s,i)=>[s[0],c.stats[i][0],c.stats[i][1],s[1]]))+(o.aide?`<p class="note">${o.aide}</p>`:'')+(c.msgs||[]).filter(Boolean).map(q=>`<div class="re${q[1]?' '+q[1]:''}">${insec(q[0])}</div>`).join('')+`<div class="eq">${(c.eqs||[]).map(q=>`<div>${q}</div>`).join('')}</div>`},
     bas:x=>x.mode!=='l'&&g.bas?g.bas(x):'',
     graph(x){if(x.mode!=='l')return g.graph?g.graph(x):null;return{titre:o.gtitre,note:o.gnote,...o.chart(o.calc(S.l),S.l)}}});
 }
+/* ---- vues alignées : coupe verticale A–A’ sous un plan, à la même échelle horizontale (nappe captive).
+   o = {X, x0, x1, yt: haut, mx: rabattement au bas de l'échelle, tot(x), parts:[{f, c, n, reel: côté réel seulement}], puits:[{x, s, n, c, d: distance à la coupe}],
+        pz:[idem], img:[{x, n}], fr:{x, ty:'d'|'n'}, guides:[[x, y de départ]], note}. Hauteur occupée : 282. ---- */
+function coupeP(o){const y0=o.yt+70,g=y0-14,to=y0+108,ba=to+42,fd=ba+14,a=o.X(o.x0),b=o.X(o.x1),kz=98/o.mx,Ys=v=>y0+v*kz,xf=o.fr?o.X(o.fr.x):a;
+  let s=R(a,g,b-a,to-g,'var(--clay)')+R(a,to,b-a,ba-to,'var(--sat)')+R(a,ba,b-a,fd-ba,'var(--rock)');
+  if(o.fr)s+=R(a,g-1,xf-a,fd-g+2,'var(--bg)','opacity=".62"');
+  for(const[x,y]of o.guides||[])s+=L(o.X(x),y,o.X(x),g-44,'var(--mut)',1,'2 4');
+  s+=L(xf,g,b,g,'var(--ink)',1.8)+`<clipPath id="cz"><rect x="${a}" y="${o.yt+9}" width="${b-a}" height="${to-o.yt-9}"/></clipPath><g clip-path="url(#cz)">`;
+  s+=L(a,y0,b,y0,'var(--ink)',1.2,'3 3');
+  const xs=[];for(let x=o.x0;x<=o.x1;x+=3)xs.push(x);for(const w of[...o.puits,...(o.img||[])])xs.push(w.x-1,w.x,w.x+1);xs.sort((p,q)=>p-q);
+  const dr=xs.filter(x=>!o.fr||x>=o.fr.x),tr=(f,q)=>(q?dr:xs).map(x=>[o.X(x),Ys(clamp(f(x),-2*o.mx,1.05*o.mx))]),tt=dr.map(x=>[o.X(x),Ys(Math.min(o.tot(x),1.05*o.mx))]);
+  s+=P([[o.X(dr[0]),y0],...tt,[b,y0]],'var(--acc)','none',0,'opacity=".12"');
+  for(const q of o.parts)s+=P(tr(q.f,q.reel),'none',q.c,2,'stroke-dasharray="6 4"');
+  s+=P(tt,'none','var(--acc)',3)+'</g>';
+  if(o.fr){if(o.fr.ty==='d')s+=R(xf-9,y0,9,ba-y0,'var(--water)')+L(xf-9,g,xf-9,ba,'var(--ink)',1)+L(xf,g,xf,ba,'var(--ink)',1);
+    else{let q='';for(let y=g+4;y<ba-4;y+=12)q+=`M${xf} ${y}l-9 7`;s+=L(xf,g,xf,ba,'var(--ink)',3.5)+P(q,'none','var(--ink)',1.2)}}
+  /* ouvrages ; un ouvrage hors de la coupe y est projeté (axe en tirets) */
+  for(const w of o.img||[])s+=R(o.X(w.x)-5.5,g-9,11,ba-g+6,'none','stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2"');
+  for(const w of o.puits)s+=w.d>7.5?L(o.X(w.x),g-9,o.X(w.x),ba-3,w.c,2,'4 4'):tubage(o.X(w.x),11,g-9,ba-3,Ys(Math.min(w.s,1.05*o.mx)),{k:to+2});
+  for(const w of o.pz||[])s+=tubage(o.X(w.x),6,g-9,to+18,Ys(clamp(w.s,0,1.05*o.mx)),{k:to+4,e:1.2,eau:w.d>7.5?'var(--sat)':'var(--water)'})+(Y=>P(`M${o.X(w.x)} ${Y-6}l6 6l-6 6l-6 -6z`,'var(--acc)','var(--bg)',1.2))(Ys(clamp(w.s,0,1.05*o.mx)));
+  /* noms au-dessus des ouvrages, décalés s'ils sont voisins */
+  const nm=[...o.puits,...(o.pz||[]),...(o.img||[])].map(w=>({x:o.X(w.x),n:w.d>7.5?`${w.n.replace('Puits ','')} (à ${Math.round(w.d)} m)`:w.n,c:w.ct||'var(--ink)'})).sort((p,q)=>p.x-q.x),bo=[-1e9,-1e9,-1e9];
+  for(const w of nm){const l=w.n.length*7.2+8,k=Math.max(0,bo[0]<w.x-l/2?0:bo[1]<w.x-l/2?1:2);bo[k]=w.x+l/2;s+=R(clamp(w.x,a+l/2,b-l/2)-l/2+3,g-26-k*15,l-6,14,'var(--bg)','opacity=".85"')+T(clamp(w.x,a+l/2,b-l/2),g-15-k*15,w.n,{a:'middle',b:1,s:13,c:w.c})}
+  /* noms des couches, loin des ouvrages */
+  let lx=b-60,bm=-1;for(let x=xf+60;x<b-58;x+=10){const d=Math.min(200,...nm.map(w=>Math.abs(w.x-x)));if(d>=bm){bm=d;lx=x}}
+  if(bm>48)s+=T(lx,to-8,'Argile',{a:'middle',s:13,nu:1})+T(lx,to+26,'Aquifère captif',{a:'middle',s:13,nu:1});
+  /* échelles */
+  s+=L(a,y0,a,to,'var(--mut)',1);const p=pas(o.mx,3);for(let v=0;v<=o.mx*1.0001;v+=p)s+=L(a-5,Ys(v),a,Ys(v),'var(--mut)',1)+T(a-8,Ys(v)+4.5,fix(v,p<1?(p<.1?2:1):0),{a:'end',s:13,c:'var(--mut)'});
+  s+=T(a-8,y0-15,'s (m)',{a:'end',s:13,c:'var(--mut)'})+T(a-8,o.yt+20,'A',{a:'end',b:1})+T(b+8,o.yt+20,'A’',{b:1});
+  for(let x=Math.ceil(o.x0/100)*100;x<=o.x1;x+=100)s+=L(o.X(x),fd,o.X(x),fd+4,'var(--mut)',1)+T(o.X(x),fd+17,fix(x,0)+(x+100>o.x1?' m':''),{a:'middle',s:13,c:'var(--mut)'});
+  let x=a;for(const[n,c,d,w]of[['Niveau initial','var(--ink)','3 3',1.2],...o.parts.map(q=>[q.n,q.c,'6 4',2]),['Niveau en pompage','var(--acc)','',3]]){s+=L(x,fd+35,x+24,fd+35,c,w,d)+T(x+30,fd+39.5,n,{s:13});x+=30+n.length*6+14}
+  return s+(o.note?T(b,fd+39.5,o.note,{a:'end',s:13,c:'var(--mut)'}):'')}
+/* trait de coupe sur le plan, à la hauteur y (écran) */
+const traitAA=(a,b,y)=>L(a,y,b,y,'var(--ink)',1.1,'12 4 2 4')+T(a-8,y+5,'A',{a:'end',b:1})+T(b+8,y+5,'A’',{b:1});
+/* texte sur fond opaque, sous un plan */
+const legP=(x,y,t,c)=>R(x-2,y-12,t.length*6.3+6,16,'var(--bg)')+T(x,y,t,{s:13,c});
 /* moyennes : porosité (Morris et Johnson, 1967) et porosité efficace (Johnson, 1967) */
 const MAT=[['Argile',.42,.02],['Silt',.46,.08],['Sable fin',.43,.21],['Sable moyen',.39,.26],['Sable grossier',.39,.27],['Gravier fin',.34,.25],['Gravier moyen',.32,.23],['Gravier grossier',.28,.22]];
 const GR=[3,4,7,10,14,19,25,32];
