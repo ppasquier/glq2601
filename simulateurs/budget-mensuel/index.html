@@ -312,8 +312,12 @@ function drawSk(){
   // sol, nappe
   g.fillStyle=C.unsat;g.beginPath();g.moveTo(0,gy(0));for(let x=0;x<W+4;x+=4)g.lineTo(x,gy(x));g.lineTo(W,H);g.lineTo(0,H);g.fill();
   const wt=x=>x>=xr?gy(x):ty(x)-(r.sg/180)*H*0.08*(1-(x/xr)**4);
-  g.fillStyle=C.sat;g.beginPath();g.moveTo(0,wt(0));for(let x=0;x<W+4;x+=4)g.lineTo(x,wt(x));g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  g.fillStyle=C.waterL;g.beginPath();g.moveTo(0,wt(0));for(let x=0;x<W+4;x+=4)g.lineTo(x,wt(x));g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  g.strokeStyle=C.water;g.lineWidth=2;g.beginPath();for(let x=0;x<xr;x+=4){x?g.lineTo(x,wt(x)):g.moveTo(x,wt(x))}g.stroke();
   g.strokeStyle=C.soil;g.lineWidth=4;g.beginPath();for(let x=0;x<W+4;x+=4){x?g.lineTo(x,gy(x)):g.moveTo(x,gy(x))}g.stroke();
+  // symbole de surface libre (nappe libre) : triangle pointe en bas sur la nappe, deux traits dessous
+  {const xs=W*0.5,ys=wt(xs);g.fillStyle=C.bg;g.strokeStyle=C.water;g.lineWidth=2;g.beginPath();g.moveTo(xs-11,ys-16);g.lineTo(xs+11,ys-16);g.lineTo(xs,ys-2);g.closePath();g.fill();g.stroke();
+   g.lineWidth=2;g.beginPath();g.moveTo(xs-9,ys+5);g.lineTo(xs+9,ys+5);g.moveTo(xs-5,ys+10);g.lineTo(xs+5,ys+10);g.stroke()}
   // neige
   if(r.snow>1){g.fillStyle='#fff';g.strokeStyle=C.snow;g.lineWidth=1;g.beginPath();g.moveTo(0,gy(0));for(let x=0;x<=W*0.84;x+=10)g.lineTo(x,gy(x)-Math.min(18,4+r.snow/15));for(let x=W*0.84;x>=0;x-=10)g.lineTo(x,gy(x));g.fill();g.stroke()}
   const lab=(t,x,y,col,al='center',f='700 14px')=>{g.font=f+' "Bahnschrift SemiCondensed","Barlow Semi Condensed",system-ui';g.textAlign=al;g.lineWidth=4;g.strokeStyle=C.bg;g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
