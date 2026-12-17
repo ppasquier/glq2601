@@ -454,9 +454,9 @@ page({
       eqs:[`h<sub>A</sub> = z<sub>A</sub> + u<sub>w</sub>/γ<sub>w</sub> = <em>${fix(S.za-S.ref,1)} + ${fix(S.ua,1)}/9,81 = ${fix(S.za-S.ref,1)} + ${fix(pa)} = ${fix(ha-S.ref)} m</em>`,`h<sub>B</sub> = z<sub>B</sub> + u<sub>w</sub>/γ<sub>w</sub> = <em>${fix(S.zb-S.ref,1)} + ${fix(S.ub,1)}/9,81 = ${fix(S.zb-S.ref,1)} + ${fix(pb)} = ${fix(hb-S.ref)} m</em>`,
         `dh/dz = (h<sub>A</sub> − h<sub>B</sub>) / (z<sub>A</sub> − z<sub>B</sub>) = <em>${fix(ha-hb)} / ${fix(S.za-S.zb,1)} = ${fix(nul?0:g,3)}</em>`,`q<sub>z</sub> = −K<sub>v</sub> · dh/dz = <em>${sci(nul?0:q,2)} m/s</em> (positif vers le haut)`,
         `Un capteur de pression absolue en B lirait p<sub>abs</sub> = u<sub>w</sub> + p<sub>atm</sub> = <em>${fix(S.ub,1)} + 101,3 = ${fix(S.ub+101.3,1)} kPa</em>`],
-      msgs:[[S.ub>S.ua?`La pression est plus forte en B (${fix(S.ub,0)} kPa) qu’en A (${fix(S.ua,0)} kPa), mais ${nul?'l’eau ne bouge pas':g>0?'l’eau descend de A vers B':'l’eau monte de B vers A'} : <b>c’est la charge, et non la pression, qui commande l’écoulement.</b>`:`L’eau s’écoule de la charge la plus élevée vers la plus faible.`],
-        Math.max(ha,hb)>SOL&&[`Le niveau dans le piézomètre ${hb>ha?'B':'A'} dépasse le sol : il est artésien jaillissant.`],
-        S.ref!==0&&['Changer la référence décale z et h de la même valeur partout : la différence de charge et l’écoulement ne changent pas.']]};
+      msgs:[[S.ub>S.ua?`La pression est plus forte en B (${fix(S.ub,0)} kPa) qu’en A (${fix(S.ua,0)} kPa), mais ${nul?'l’eau ne bouge pas':g>0?'l’eau descend de A vers B':'l’eau monte de B vers A'}. <b>C’est la charge, et non la pression, qui commande l’écoulement.</b>`:`L’eau s’écoule de la charge la plus élevée vers la plus faible.`],
+        Math.max(ha,hb)>SOL&&[`Le niveau dans le piézomètre ${hb>ha?'B':'A'} dépasse le sol. Il est artésien jaillissant.`],
+        S.ref!==0&&['Changer la référence décale z et h de la même valeur partout, donc la différence de charge et l’écoulement ne changent pas.']]};
   },
   fig(c,S){
     const xa=330,xb=500;let s=R(90,Y(SOL),620,Y(60)-Y(SOL),'var(--silt)');
@@ -483,10 +483,10 @@ page({
       s:[{n:'Charge d’élévation z',p:[[S.za-S.ref,S.za-S.ref],[S.zb-S.ref,S.zb-S.ref]],c:'var(--grain)',d:'6 4'},{n:'Charge de pression u<sub>w</sub>/γ<sub>w</sub>',p:[[c.pa,S.za-S.ref],[c.pb,S.zb-S.ref]],c:'var(--inf)',d:'2 4'},{n:'Charge hydraulique h',p:k,c:'var(--water)',w:3.2}],
       pt:[{x:k[0][0],y:k[0][1],lab:'A',c:'var(--acc)'},{x:k[1][0],y:k[1][1],lab:'B',c:'var(--acc)'}]}},
   quiz:[
-    {q:'La pression en B est trois fois celle en A. L’eau va-t-elle forcément de B vers A ?',o:['Oui, l’eau fuit la haute pression','Non, il faut comparer les charges'],ok:1,e:'B est plus bas : une partie ou la totalité de sa pression compense seulement le poids de l’eau au-dessus. On compare h = z + u<sub>w</sub>/γ<sub>w</sub>.'},
+    {q:'La pression en B est trois fois celle en A. L’eau va-t-elle forcément de B vers A ?',o:['Oui, l’eau fuit la haute pression','Non, il faut comparer les charges'],ok:1,e:'B est plus bas, et une partie ou la totalité de sa pression compense seulement le poids de l’eau au-dessus. On compare h = z + u<sub>w</sub>/γ<sub>w</sub>.'},
     {q:'On relève le plan de référence de 20 m. Que devient le gradient ?',o:['Il diminue','Il augmente','Il ne change pas'],ok:2,e:'z et h perdent tous deux 20 m en A comme en B ; la différence h<sub>A</sub> − h<sub>B</sub> reste la même.'}],
-  explorer:['Passez de « Hydrostatique » à « Recharge » : quelle est la seule mesure qui change ?','Avec u<sub>w</sub> = 0 en A, où se trouve la nappe ?','Trouvez la pression en B qui annule l’écoulement quand z<sub>A</sub> = 90 m et u<sub>w,A</sub> = 49 kPa.','Que lirait un capteur de pression absolue si la pression atmosphérique baissait de 2 kPa sans que la nappe bouge ?'],
-  hypo:['La vitesse de l’eau souterraine est si faible que v²/2g est négligé.','Les pressions sont relatives à la pression atmosphérique ; γ<sub>w</sub> = 9,81 kN/m³ et p<sub>atm</sub> = 101,3 kPa.','L’eau est immobile dans chaque tube (hydrostatique), et chaque crépine mesure la charge en un point.','Les deux piézomètres sont au même endroit : on ne calcule que la composante verticale de l’écoulement.']
+  explorer:['Passez de « Hydrostatique » à « Recharge ». Quelle est la seule mesure qui change ?','Avec u<sub>w</sub> = 0 en A, où se trouve la nappe ?','Trouvez la pression en B qui annule l’écoulement quand z<sub>A</sub> = 90 m et u<sub>w,A</sub> = 49 kPa.','Que lirait un capteur de pression absolue si la pression atmosphérique baissait de 2 kPa sans que la nappe bouge ?'],
+  hypo:['La vitesse de l’eau souterraine est si faible que v²/2g est négligé.','Les pressions sont relatives à la pression atmosphérique ; γ<sub>w</sub> = 9,81 kN/m³ et p<sub>atm</sub> = 101,3 kPa.','L’eau est immobile dans chaque tube (hydrostatique), et chaque crépine mesure la charge en un point.','Les deux piézomètres sont au même endroit, donc on ne calcule que la composante verticale de l’écoulement.']
 });
 }
 </script>

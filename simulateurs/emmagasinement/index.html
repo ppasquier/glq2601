@@ -465,8 +465,8 @@ page({
     return{t,s,T,D,tau,r,q,V,tr,fin,perm,
       stats:[[sci(D,2)+' m²/j','commande la vitesse'],[(S.dh*r>0?'+':'')+fix(S.dh*r)+' m',fix(r/fin*100,0)+' % de sa valeur finale'],[sci(perm&&S.fr==='i'?0:q,2)+' m²/j','par mètre de rive'],[dur(tr*J),'ordre de grandeur']],
       eqs:[`Équation : <em>∂²h/∂x² = (S/T) ∂h/∂t</em>, donc seul le rapport D = T/S compte pour la vitesse de réponse.`,`t<sub>réponse</sub> ≈ L²·S/T = <em>${sci(S.L**2,2)} × ${sci(s,2)} / ${sci(T,2)} = ${dur(tr*J)}</em>`,`Volume ${S.dh>=0?'emmagasiné':'libéré'} depuis le début : <em>${sci(Math.abs(V),2)} m³</em> par mètre de rive (à la fin : ${sci(Math.abs(s*S.dh*S.L*(S.fr==='i'?1:.5)),2)} m³)`],
-      msgs:[perm?['<b>Régime permanent</b> : la charge ne varie plus avec le temps, ∂h/∂t = 0, et S ne joue plus aucun rôle.','bon']:r/fin<.01?['Le piézomètre n’a encore rien senti : l’effet n’est pas arrivé jusqu’à lui.']:['<b>Régime transitoire</b> : une partie de l’eau '+(S.dh>=0?'qui entre est emmagasinée':'qui sort vient de l’emmagasinement')+'.'],
-        S.ls>-2&&S.ls<-1.3&&['S entre 0,01 et 0,05 : valeur intermédiaire, plutôt rare. Une nappe captive a un S d’environ 10<sup>−5</sup> à 10<sup>−3</sup>, une nappe libre de 0,05 à 0,30.']]};
+      msgs:[perm?['<b>Régime permanent</b> : la charge ne varie plus avec le temps, ∂h/∂t = 0, et S ne joue plus aucun rôle.','bon']:r/fin<.01?['Le piézomètre n’a encore rien senti, car l’effet n’est pas arrivé jusqu’à lui.']:['<b>Régime transitoire</b> : une partie de l’eau '+(S.dh>=0?'qui entre est emmagasinée':'qui sort vient de l’emmagasinement')+'.'],
+        S.ls>-2&&S.ls<-1.3&&['S entre 0,01 et 0,05 est une valeur intermédiaire, plutôt rare. Une nappe captive a un S d’environ 10<sup>−5</sup> à 10<sup>−3</sup>, une nappe libre de 0,05 à 0,30.']]};
   },
   fig(c,S){
     const lib=S.ls>-1.5,y0=Y(0),bas=380,toit=lib?0:246;let s='';
@@ -489,10 +489,10 @@ page({
     return{x:{min:1e-3,max:1e5,log:1,lab:'Temps (jours, échelle logarithmique)',court:'t (j)'},y:{min:a,max:b,lab:'Variation de la charge (m)',f:v=>fix(v,1)},
       s:[{n:'Captive type (S = 10⁻⁴)',p:g(1e-4),c:'var(--mut)',d:'3 4',w:2},{n:'Libre type (S = 0,2)',p:g(.2),c:'var(--grain)',d:'8 4',w:2},{n:'Votre aquifère',p:g(c.s),c:'var(--water)',w:3}],pt:[{x:c.t,y:S.dh*c.r,lab:(S.dh*c.r>0?'+':'')+fix(S.dh*c.r)+' m'}]}},
   quiz:[
-    {q:'On attend assez longtemps. La charge finale dépend-elle de S ?',o:['Oui, elle est plus basse si S est grand','Non, S ne change que la durée du transitoire'],ok:1,e:'En régime permanent, ∂h/∂t = 0 : le terme S·∂h/∂t disparaît de l’équation.'},
+    {q:'On attend assez longtemps. La charge finale dépend-elle de S ?',o:['Oui, elle est plus basse si S est grand','Non, S ne change que la durée du transitoire'],ok:1,e:'En régime permanent, ∂h/∂t = 0, et le terme S·∂h/∂t disparaît de l’équation.'},
     {q:'Même T, mais S passe de 10⁻⁴ à 0,2. Le temps de réponse est multiplié par…',o:['2000','20','Il ne change pas'],ok:0,e:'t ∝ L²·S/T, et 0,2 / 10⁻⁴ = 2000.'}],
-  explorer:['Animez le temps pour une nappe captive, puis pour une nappe libre, et notez le moment où le piézomètre atteint 50 %.','Doublez L : par combien le temps de réponse est-il multiplié ?','Avec une charge fixe à droite, pourquoi reste-t-il un flux en régime permanent ?','Quel volume faut-il pour relever de 1 m une nappe libre, comparé à une nappe captive ?'],
-  hypo:['Aquifère horizontal, homogène et isotrope ; écoulement 1D perpendiculaire à la rivière.','La rivière est en contact parfait avec l’aquifère et son niveau change instantanément à t = 0.','T est constante, même pour la nappe libre : acceptable si la variation est petite devant l’épaisseur saturée.','Solution analytique (séries de Fourier ; fonction erfc au début). La hauteur des charges est exagérée sur la coupe.']
+  explorer:['Animez le temps pour une nappe captive, puis pour une nappe libre, et notez le moment où le piézomètre atteint 50 %.','Doublez L. Par combien le temps de réponse est-il multiplié ?','Avec une charge fixe à droite, pourquoi reste-t-il un flux en régime permanent ?','Quel volume faut-il pour relever de 1 m une nappe libre, comparé à une nappe captive ?'],
+  hypo:['Aquifère horizontal, homogène et isotrope ; écoulement 1D perpendiculaire à la rivière.','La rivière est en contact parfait avec l’aquifère et son niveau change instantanément à t = 0.','T est constante, même pour la nappe libre, ce qui est acceptable si la variation est petite devant l’épaisseur saturée.','Solution analytique (séries de Fourier ; fonction erfc au début). La hauteur des charges est exagérée sur la coupe.']
 });
 }
 </script>

@@ -249,7 +249,7 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <ol class="qs">
 <li><b>ETP et ETR.</b> Pour Montréal, en quels mois l'ETR est-elle inférieure à l'ETP ? Pourquoi l'ETP est-elle toujours au moins égale à l'ETR (diapo 33) ?</li>
 <li><b>Le sol.</b> Passez d'un sable à une argile. Que deviennent l'ETR, le ruissellement et la recharge annuels ? Expliquez avec la réserve utile du sol et l'infiltration.</li>
-<li><b>Deux climats.</b> Comparez Montréal et Vancouver : quand la recharge a-t-elle lieu dans chaque ville, et pourquoi ? Quel rôle joue la neige ?</li>
+<li><b>Deux climats.</b> Comparez Montréal et Vancouver. Quand la recharge a-t-elle lieu dans chaque ville, et pourquoi ? Quel rôle joue la neige ?</li>
 <li><b>Réchauffement.</b> À Montréal, ajoutez 3 °C. Comment changent l'ETP annuelle, la date de la fonte et la recharge ? Quelles conséquences pour le débit de base en été ?</li>
 </ol>
 </div></section>
@@ -376,13 +376,13 @@ function stepsDef(){const th=B.th,r=B.rows;
   {nm:'1. ETP',mo:6,lv:1,t:'Calculer l\'ETP de juillet',q:`Avec l'équation de Thornthwaite (diapo 35), calculez l'ETP de juillet à Montréal.<div class="given">Ta = ${loc(B.T[6],1)} °C · N = 31 j · L = ${loc(th.Lh[6],2)} h<br>I = ${loc(th.I,1)} · α = ${loc(th.al,3)}</div>`,inp:true,exp:th.etp[6],
    why:()=>`ETP = 16 × (${loc(th.Lh[6],2)}/12) × (31/30) × (10 × ${loc(B.T[6],1)} / ${loc(th.I,1)})<sup>${loc(th.al,3)}</sup> = <b>${loc(th.etp[6],0)} mm</b>. La courbe d'ETP apparaît sur le graphique.`},
   {nm:'2. Recharge',mo:3,lv:2,t:'Quand la nappe se recharge-t-elle ?',q:'Regardez P, la température et l\'ETP. En quel mois l\'infiltration efficace I vers la nappe est-elle la plus forte ?',opts:['Janvier','Avril','Juillet','Octobre'],ans:[0,3,6,9].indexOf(mi),
-   why:()=>`C'est en ${MN[mi]} (${loc(r[mi].I)} mm). La neige accumulée tout l'hiver (${loc(r[2].snow)} mm d'eau fin mars) fond d'un coup quand T passe au-dessus de 0 °C, alors que l'ETP est encore faible : le sol est saturé et le surplus s'infiltre.`},
+   why:()=>`C'est en ${MN[mi]} (${loc(r[mi].I)} mm). La neige accumulée tout l'hiver (${loc(r[2].snow)} mm d'eau fin mars) fond d'un coup quand T passe au-dessus de 0 °C, alors que l'ETP est encore faible. Le sol est saturé et le surplus s'infiltre.`},
   {nm:'3. ETR',mo:7,lv:3,t:'L\'été : ETR ou ETP ?',q:`En août, l'évapotranspiration réelle ETR est…<div class="given">Août : P = ${loc(au.P)} mm (aucune neige) · ETP = ${loc(au.etp)} mm<br>Eau dans le sol à la fin de juillet : ${loc(r[6].sm)} mm, pour une réserve utile de ${SOLS[1][1]} mm</div>Si P ≥ ETP, la pluie suffit. Sinon, les plantes puisent dans la réserve du sol, mais de plus en plus difficilement à mesure qu'elle se vide (Thornthwaite–Mather).`,opts:['Égale à l\'ETP','Plus petite que l\'ETP','Plus grande que l\'ETP'],ans:au.etr>au.etp-1?0:1,
-   why:()=>`En août, ETP = ${loc(au.etp)} mm mais ETR = ${loc(au.etr)} mm. La pluie (${loc(au.P)} mm) ne suffit plus et la réserve du sol s'épuise : les plantes ne trouvent pas toute l'eau demandée (diapos 32 et 33). L'ETR ne peut jamais dépasser l'ETP.`},
+   why:()=>`En août, ETP = ${loc(au.etp)} mm mais ETR = ${loc(au.etr)} mm. La pluie (${loc(au.P)} mm) ne suffit plus et la réserve du sol s'épuise. Les plantes ne trouvent pas toute l'eau demandée (diapos 32 et 33). L'ETR ne peut jamais dépasser l'ETP.`},
   {nm:'4. ΔS',mo:7,lv:4,t:'Le stock d\'eau en août',q:'En août, la variation d\'emmagasinement ΔS du bassin (neige + sol + nappe) est…',opts:['Positive','À peu près nulle','Négative'],ans:au.dS>3?0:au.dS<-3?2:1,
    why:()=>`ΔS = P − Q − Q<sub>g</sub> − ETR = ${loc(au.P)} − ${loc(au.Q)} − ${loc(au.G)} − ${loc(au.etr)} = <b>${loc(au.dS)} mm</b>. Le sol s'assèche et la nappe se vidange vers la rivière (débit de base Q<sub>g</sub>).`},
   {nm:'5. Année',mo:3,lv:4,t:'Le bilan sur l\'année',q:'Sur une année complète, que vaut P − Q − Q<sub>g</sub> − ETR ?',opts:['Environ zéro','Nettement positif','Nettement négatif'],ans:0,
-   why:()=>`${loc(sum('P'))} − ${loc(sum('Q'))} − ${loc(sum('G'))} − ${loc(sum('etr'))} = <b>${loc(sum('dS'))} mm</b>. D'une année moyenne à l'autre, ce qui entre ressort : ΔS ≈ 0 et P = Q + Q<sub>g</sub> + E + T (diapo 41).`},
+   why:()=>`${loc(sum('P'))} − ${loc(sum('Q'))} − ${loc(sum('G'))} − ${loc(sum('etr'))} = <b>${loc(sum('dS'))} mm</b>. D'une année moyenne à l'autre, ce qui entre ressort, donc ΔS ≈ 0 et P = Q + Q<sub>g</sub> + E + T (diapo 41).`},
   {nm:'Bilan',t:'Bilan'}]}
 let STEPS;
 function render(){
@@ -393,7 +393,7 @@ function render(){
   if(cur==STEPS.length-1){lay=4;month=3;
     const n=got.filter((g,i)=>STEPS[i].opts?g===STEPS[i].ans:g===true).length;
     $('q').innerHTML=`<h2>Bilan</h2><p><b>${n} bonne${n>1?'s':''} réponse${n>1?'s':''} sur 5.</b></p>
-<p>À Montréal, presque toute la recharge arrive avec la fonte du printemps, puis l'été l'ETR consomme la pluie et le débit de base Q<sub>g</sub> décroît. C'est une autre réponse à la question de la diapo 2 : le débit de base change avec les saisons.</p>
+<p>À Montréal, presque toute la recharge arrive avec la fonte du printemps, puis l'été l'ETR consomme la pluie et le débit de base Q<sub>g</sub> décroît. C'est une autre réponse à la question de la diapo 2. Le débit de base change avec les saisons.</p>
 <div class="row"><button id="again">Recommencer</button><button id="go2" class="main">Passer à l'exploration libre</button></div>`;
     $('again').onclick=()=>{got.length=0;cur=0;render()};$('go2').onclick=()=>setMode(2);drawAll();return}
   month=s.mo;const a=got[cur];

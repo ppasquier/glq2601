@@ -486,9 +486,9 @@ page({
     return{T,Z,hp,mn,mx,ip,jp,
       stats:[[fix(qo,0)+' m³/j',qo>=0?'entre dans l’aquifère':'sort de l’aquifère'],[fix(-qe,0)+' m³/j',qe<=0?'sort de l’aquifère':'entre dans l’aquifère'],[fix(S.q,0)+' m³/j',S.q?'pompé':'à l’arrêt'],[fix(hp,1)+' m','moyenne de la maille de 20 m']],
       eqs:[`Bilan : ouest <em>${fix(qo,1)}</em> + est <em>${fix(qe,1)}</em>${S.sud==='c'?` + rivière au sud <em>${fix(qs,1)}</em>`:''} + recharge <em>${fix(qw,1)}</em> − puits <em>${fix(S.q,1)}</em> = <em>${fix(ec,1)} m³/j</em> (doit être nul)`,'Équation résolue : <em>∂/∂x(T ∂h/∂x) + ∂/∂y(T ∂h/∂y) + W − Q = 0</em>'],
-      msgs:[S.sud==='c'?['Le long de la rivière, la charge est uniforme : la frontière est une équipotentielle, et les lignes d’écoulement y arrivent à angle droit.']:['Les frontières nord et sud sont imperméables : les équipotentielles les coupent à angle droit et l’eau les longe.'],
-        S.q&&qe>.5&&['Le pompage est assez fort pour renverser l’écoulement à l’est : de l’eau entre maintenant par cette frontière.','warn'],
-        hp<80&&['La charge au puits est très basse : un aquifère réel pourrait s’assécher. Le modèle suppose T constante.','warn']]};
+      msgs:[S.sud==='c'?['Le long de la rivière, la charge est uniforme. La frontière est une équipotentielle, et les lignes d’écoulement y arrivent à angle droit.']:['Les frontières nord et sud sont imperméables. Les équipotentielles les coupent à angle droit et l’eau les longe.'],
+        S.q&&qe>.5&&['Le pompage est assez fort pour renverser l’écoulement à l’est, et de l’eau entre maintenant par cette frontière.','warn'],
+        hp<80&&['La charge au puits est très basse. Un aquifère réel pourrait s’assécher. Le modèle suppose T constante.','warn']]};
   },
   fig(c,S){
     let s=R(40,16,720,432,'var(--panel)');const[wx,wy]=ecr((c.ip+.5)*DX,(c.jp+.5)*DX);
@@ -527,9 +527,9 @@ page({
     return{x:{min:0,max:LX,lab:'Distance depuis la frontière ouest (m)',f:v=>fix(v,0)},y:{min:Math.floor(a/k)*k-(a===b?k:0),max:Math.ceil(b/k)*k+(a===b?k:0),lab:'Charge h (m)',f:v=>fix(v,k<1?1:0)},
       s:[{n:'Charge calculée',p,c:'var(--water)'},{n:'Sans puits, recharge ni lentille',p:[[0,S.h1],[LX,S.h2]],c:'var(--mut)',d:'6 4'}],v:[{x:(c.ip+.5)*DX,lab:'puits',c:'var(--ok)'}]}},
   quiz:[
-    {q:'Comment les équipotentielles rencontrent-elles une frontière imperméable ?',o:['À angle droit','En parallèle','Sous un angle quelconque'],ok:0,e:'Aucun flux ne traverse la frontière : le gradient y est parallèle, donc les équipotentielles y sont perpendiculaires.'},
-    {q:'Sans puits, on double T partout. Que devient la carte piézométrique (recharge nulle) ?',o:['Les équipotentielles se resserrent','Rien ne change, mais le débit double','Les équipotentielles s’écartent'],ok:1,e:'Avec des charges imposées et un milieu homogène, la charge ne dépend pas de T. Le débit, lui, est proportionnel à T.',i:'Mettez Q = 0, puis faites varier T : regardez la carte et le débit d’entrée.'}],
-  explorer:['Placez une lentille peu perméable : où les équipotentielles se resserrent-elles ?','Avec la rivière au sud, quelle part de l’eau du puits en provient ?','Trouvez le débit à partir duquel de l’eau entre par la frontière est.','Ajoutez 500 mm/an de recharge avec la même charge à l’ouest et à l’est : où est la ligne de partage des eaux ?'],
+    {q:'Comment les équipotentielles rencontrent-elles une frontière imperméable ?',o:['À angle droit','En parallèle','Sous un angle quelconque'],ok:0,e:'Aucun flux ne traverse la frontière. Le gradient y est parallèle, donc les équipotentielles y sont perpendiculaires.'},
+    {q:'Sans puits, on double T partout. Que devient la carte piézométrique (recharge nulle) ?',o:['Les équipotentielles se resserrent','Rien ne change, mais le débit double','Les équipotentielles s’écartent'],ok:1,e:'Avec des charges imposées et un milieu homogène, la charge ne dépend pas de T. Le débit, lui, est proportionnel à T.',i:'Mettez Q = 0, puis faites varier T et regardez la carte et le débit d’entrée.'}],
+  explorer:['Placez une lentille peu perméable. Où les équipotentielles se resserrent-elles ?','Avec la rivière au sud, quelle part de l’eau du puits en provient ?','Trouvez le débit à partir duquel de l’eau entre par la frontière est.','Ajoutez 500 mm/an de recharge avec la même charge à l’ouest et à l’est. Où est la ligne de partage des eaux ?'],
   hypo:['Régime permanent, écoulement horizontal en 2D, transmissivité constante dans le temps.','Différences finies : 50 × 30 mailles de 20 m, résolues par itération. Les notes de cours illustrent plutôt les éléments finis ; le principe est le même.','La charge au puits est une moyenne sur sa maille. Dans un vrai puits, le niveau serait plus bas.','Les lignes d’écoulement sont tracées à partir du champ calculé ; leur espacement n’est pas proportionnel au débit près du puits.']
 });
 }

@@ -457,8 +457,8 @@ page({
     return{f,t,p,d,q,v,dz,qz,vz,
       stats:[[fix(vz*100,2)+' cm/s','vers le haut'],[fix(dz*100,1)+' cm',dz>D0?'trou élargi':'diamètre nominal'],[fix(qz*60000,1)+' L/min','v · πD²/4'],[t?fix(qz*60000/S.Q*100,0)+' %':'—','du débit pompé']],
       eqs:[`Q(z) = v(z) · π D(z)² / 4 = <em>${fix(vz,4)} × π × ${fix(dz,3)}² / 4 = ${sci(qz,2)} m³/s = ${fix(qz*60000,1)} L/min</em>`,S.cache?'Contribution d’une fracture = <em>Q juste au-dessus − Q juste au-dessous</em>. À vous de la trouver avec les courbes.':'Contributions : <em>'+Z.map((z,i)=>`${z} m : ${fix(p[i]*S.Q,1)} L/min`).join(' · ')+'</em>'],
-      msgs:[!t&&['Aucune fracture ne donne d’eau : on ne peut pas maintenir ce débit, le forage se viderait.','warn'],
-        el&&(S.z>=CZ[0]&&S.z<=CZ[1]?['La vitesse baisse ici parce que le trou est plus large, <b>pas</b> parce que l’eau manque : le débit, lui, ne change pas.']:['Attention au piège entre 52 et 58 m : la vitesse y chute, mais aucune fracture n’y est visible. Le diamètre explique tout.'])]};
+      msgs:[!t&&['Aucune fracture ne donne d’eau. On ne peut pas maintenir ce débit, le forage se viderait.','warn'],
+        el&&(S.z>=CZ[0]&&S.z<=CZ[1]?['La vitesse baisse ici parce que le trou est plus large, <b>pas</b> parce que l’eau manque. Le débit, lui, ne change pas.']:['Attention au piège entre 52 et 58 m. La vitesse y chute, mais aucune fracture n’y est visible. Le diamètre explique tout.'])]};
   },
   fig(c,S){
     const x=130;let s=R(40,Y(0),190,Y(ZT)-Y(0),'var(--sand)')+R(40,Y(ZT),190,Y(ZF)-Y(ZT)+14,'var(--rock)');
@@ -485,7 +485,7 @@ page({
   quiz:[
     {q:'En descendant, la vitesse passe brusquement de 6 à 2 cm/s au passage d’une fracture. Que fait cette fracture ?',o:['Elle absorbe de l’eau','Elle fournit environ les deux tiers du débit mesuré au-dessus'],ok:1,e:'Au-dessus de la fracture coule tout ce qui vient d’en bas, plus son apport. La différence (4 sur 6) vient d’elle, si le diamètre est constant.'},
     {q:'La vitesse chute entre 52 et 58 m, puis revient à sa valeur. Explication la plus probable ?',o:['Une fracture aspire l’eau, une autre la rend','Le trou est plus large à cet endroit'],ok:1,e:'À débit égal, v = Q/A diminue quand la section augmente. D’où l’intérêt de toujours faire le caliper avec l’hélice.'}],
-  explorer:['Lancez un forage mystère : calculez Q à 40, 55 et 70 m, puis déduisez l’apport de chaque fracture.','Donnez tout l’apport à la fracture la plus profonde : à quoi ressemble le profil de vitesse ?','Avec un diamètre de 40 cm au lieu de 15,2 cm, par combien la vitesse est-elle divisée ?','Une fracture très ouverte au caliper fournit-elle forcément de l’eau ?'],
+  explorer:['Lancez un forage mystère. Calculez Q à 40, 55 et 70 m, puis déduisez l’apport de chaque fracture.','Donnez tout l’apport à la fracture la plus profonde. À quoi ressemble le profil de vitesse ?','Avec un diamètre de 40 cm au lieu de 15,2 cm, par combien la vitesse est-elle divisée ?','Une fracture très ouverte au caliper fournit-elle forcément de l’eau ?'],
   hypo:['Régime permanent : le débit pompé en haut est égal à la somme des apports, et le niveau d’eau est stable.','Le pompage se fait au-dessus de toutes les fractures ; l’eau ne circule que vers le haut et aucune fracture n’en absorbe.','La vitesse est la moyenne sur la section. Une vraie hélice mesure surtout le centre du trou et doit être étalonnée.','Les apports relatifs restent les mêmes quel que soit le débit pompé.']
 });
 }

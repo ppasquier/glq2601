@@ -458,9 +458,9 @@ page({
     return{q,ok,ic,ti,xc,t,xm,rms,ref,
       stats:[[ok?fix(xc,1)+' m':'—','le roc arrive en premier au-delà'],[ok?fix(ti,1)+' ms':'—','ordonnée à l’origine'],[ok?fix(ic*180/Math.PI,1)+'°':'—','sin i<sub>c</sub> = V₁/V₂'],[fix(Math.min(...t),1)+' ms',ref?'onde réfractée':'onde directe']],
       eqs:ok?[`t<sub>i</sub> = 2h·√(V₂² − V₁²) / (V₁V₂) = <em>${fix(ti,1)} ms</em>`,`h = (x<sub>c</sub>/2)·√((V₂ − V₁)/(V₂ + V₁)) = <em>(${fix(xc,1)}/2) × √(${S.V2-S.V1}/${S.V2+S.V1}) = ${fix(xc/2*Math.sqrt((S.V2-S.V1)/(S.V2+S.V1)),1)} m</em>`,'Sur le graphique, la pente de chaque droite est l’inverse d’une vitesse : <em>1/V₁, puis 1/V₂</em>']:[],
-      msgs:[!ok&&['V₂ ≤ V₁ : aucune onde n’est réfractée le long du contact. La méthode ne voit pas cette couche.','warn'],
-        ok&&xc>XM&&[`La ligne de géophones (${XM} m) est trop courte : elle ne dépasse pas x<sub>c</sub>, et le roc reste invisible dans les premières arrivées.`,'warn'],
-        q&&(S.sol?[`Solution : V₁ = ${q.V1} m/s, V₂ = ${q.V2} m/s, <b>h = ${fix(q.h,1)} m</b>. L’écart restant (${fix(rms,1)} ms) est le bruit de lecture.`,'bon']:rms<.75?[`Écart moyen de ${fix(rms,2)} ms : votre modèle explique bien les mesures. Roc à environ <b>${fix(S.h,1)} m</b>.`,'bon']:[`<b>Site mystère :</b> les points du graphique sont les premières arrivées mesurées. Réglez V₁, V₂ et h pour y superposer vos droites (écart moyen : ${fix(rms,1)} ms ; visez moins de 0,75 ms).`])]};
+      msgs:[!ok&&['V₂ ≤ V₁, donc aucune onde n’est réfractée le long du contact. La méthode ne voit pas cette couche.','warn'],
+        ok&&xc>XM&&[`La ligne de géophones (${XM} m) est trop courte. Elle ne dépasse pas x<sub>c</sub>, et le roc reste invisible dans les premières arrivées.`,'warn'],
+        q&&(S.sol?[`Solution : V₁ = ${q.V1} m/s, V₂ = ${q.V2} m/s, <b>h = ${fix(q.h,1)} m</b>. L’écart restant (${fix(rms,1)} ms) est le bruit de lecture.`,'bon']:rms<.75?[`Écart moyen de ${fix(rms,2)} ms. Votre modèle explique bien les mesures. Roc à environ <b>${fix(S.h,1)} m</b>.`,'bon']:[`<b>Site mystère :</b> les points du graphique sont les premières arrivées mesurées. Réglez V₁, V₂ et h pour y superposer vos droites (écart moyen : ${fix(rms,1)} ms ; visez moins de 0,75 ms).`])]};
   },
   fig(c,S){
     const zr=Y(S.h),x0=X(0),t=S.t/1000,cache=c.q&&!S.sol;let s=R(40,Y(0),720,zr-Y(0),'var(--sand)')+R(40,zr,720,Math.max(0,330-zr),'var(--rock)');
@@ -496,7 +496,7 @@ page({
   quiz:[
     {q:'Pourquoi l’onde réfractée finit-elle par arriver avant l’onde directe, malgré son détour ?',o:['Elle voyage plus vite dans le roc','Elle a plus d’énergie','Son trajet est plus court'],ok:0,e:'Loin de la source, le temps gagné dans le roc compense la descente et la remontée. Le changement se produit à x<sub>c</sub>.'},
     {q:'Le roc est deux fois plus profond, avec les mêmes vitesses. Que devient x<sub>c</sub> ?',o:['Il double','Il ne change pas','Il diminue de moitié'],ok:0,e:'x<sub>c</sub> est proportionnel à h. Il faut donc une ligne de géophones plus longue pour voir un roc plus profond.'}],
-  explorer:['Créez un site mystère : trouvez V₁ avec les premiers points, V₂ avec les derniers, puis h.','Que se passe-t-il si une couche peu rapide est cachée sous une couche rapide ?','La nappe dans un sable (V₁ passe d’environ 500 à 1500 m/s) peut-elle être prise pour le roc ?','Quelle longueur de ligne faut-il pour un roc à 25 m avec V₁ = 1500 et V₂ = 4000 m/s ?'],
+  explorer:['Créez un site mystère. Trouvez V₁ avec les premiers points, V₂ avec les derniers, puis h.','Que se passe-t-il si une couche peu rapide est cachée sous une couche rapide ?','La nappe dans un sable (V₁ passe d’environ 500 à 1500 m/s) peut-elle être prise pour le roc ?','Quelle longueur de ligne faut-il pour un roc à 25 m avec V₁ = 1500 et V₂ = 4000 m/s ?'],
   hypo:['Deux couches homogènes séparées par un contact horizontal ; V₂ doit dépasser V₁.','On ne lit que la première arrivée. L’onde réfléchie n’est pas montrée.','Géophones aux 5 m, sur 120 m. Les lectures des sites mystères ont un bruit d’environ 0,5 ms.','Dans la réalité, un contact incliné exige un tir à chaque bout de la ligne.']
 });
 }

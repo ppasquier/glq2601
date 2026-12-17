@@ -465,10 +465,10 @@ page({
         `T = Q · ln(r₂/r₁) / [2π(${lib?'s<sub>c1</sub> − s<sub>c2</sub>':'s₁ − s₂'})] = <em>${S.Q} × ln(${rb}/${ra}) / [2π × (${fix(lib?sc(ra):sa,3)} − ${fix(lib?sc(rb):sb,3)})] = ${isFinite(T12)?sci(T12,3):'—'} m²/j</em>`,
         `Pente : Δs = 2,3Q/(2πT) = <em>${fix(ds)} m par cycle log</em> ; T = 2,3Q/(2πΔs) ; la droite coupe s = 0 en r = R.`,
         lib?`Correction de Jacob au puits : s<sub>c</sub> = ${fix(s0)} − ${fix(s0)}²/(2 × ${H}) = <em>${fix(sc(S.rw))} m</em>`:''],
-      msgs:[sec&&['Le rabattement calculé dénoierait l’aquifère près du puits : réduisez Q ou augmentez K ou H. L’équation de Dupuit n’est plus applicable.','warn'],
-        ra>=S.R&&['Les deux piézomètres sont au-delà du rayon d’influence : ils ne voient aucun rabattement.','warn'],
-        !lib&&S.cq>0&&isFinite(Tb)&&[`Avec le niveau du puits, T serait faussée de <b>${fix(Math.abs(Tb/T-1)*100,0)} %</b> : les pertes de charge dans l’ouvrage s’ajoutent au rabattement de l’aquifère. On utilise donc les piézomètres.`],
-        lib&&isFinite(Tb)&&[`Sans la correction de Jacob, les rabattements bruts donneraient T ${Tb<T?'trop faible':'trop forte'} de <b>${fix(Math.abs(Tb/T-1)*100,0)} %</b> : la nappe libre se dénoie et son épaisseur saturée diminue près du puits.`]]};
+      msgs:[sec&&['Le rabattement calculé dénoierait l’aquifère près du puits. Réduisez Q ou augmentez K ou H. L’équation de Dupuit n’est plus applicable.','warn'],
+        ra>=S.R&&['Les deux piézomètres sont au-delà du rayon d’influence et ne voient aucun rabattement.','warn'],
+        !lib&&S.cq>0&&isFinite(Tb)&&[`Avec le niveau du puits, T serait faussée de <b>${fix(Math.abs(Tb/T-1)*100,0)} %</b>, car les pertes de charge dans l’ouvrage s’ajoutent au rabattement de l’aquifère. On utilise donc les piézomètres.`],
+        lib&&isFinite(Tb)&&[`Sans la correction de Jacob, les rabattements bruts donneraient T ${Tb<T?'trop faible':'trop forte'} de <b>${fix(Math.abs(Tb/T-1)*100,0)} %</b>, car la nappe libre se dénoie et son épaisseur saturée diminue près du puits.`]]};
   },
   fig(c,S){
     /* échelle horizontale en racine carrée : les piézomètres proches ne se confondent pas avec le puits */
@@ -498,7 +498,7 @@ page({
     return s;
   },
   gtitre:'Rabattement selon la distance (échelle semi-logarithmique)',
-  gnote:'On évite le niveau mesuré dans le puits : il contient les pertes de charge de l’ouvrage. En nappe libre, seuls les rabattements corrigés s<sub>c</sub> s’alignent sur une droite.',
+  gnote:'On évite le niveau mesuré dans le puits, car il contient les pertes de charge de l’ouvrage. En nappe libre, seuls les rabattements corrigés s<sub>c</sub> s’alignent sur une droite.',
   chart(c,S){const a=10**Math.floor(Math.log10(S.rw)),b=10**Math.ceil(Math.log10(Math.max(S.R,c.rb)*1.2)),p=[],q=[];
     for(let i=0;i<=150;i++){const r=a*(b/a)**(i/150);if(r<S.rw)continue;p.push([r,c.s(r)]);q.push([r,c.sc(r)])}
     const mx=rond(Math.max(c.sw,.05)*1.05),pz=[[c.ra,c.sa],[c.rb,c.sb]];
@@ -507,10 +507,10 @@ page({
         {n:'Piézomètres',pts:1,p:c.lib?pz.map(z=>[z[0],z[1]-z[1]**2/(2*c.H)]):pz,c:'var(--acc)'}],
       v:[{x:S.R,lab:'R',c:'var(--mut)'}],pt:[{x:S.rw,y:c.sw,lab:'niveau dans le puits',c:'var(--inf)',dy:-10}]}},
   quiz:[
-    {q:'On calcule T avec le niveau mesuré dans le puits de pompage et un piézomètre. Le résultat est…',o:['Trop faible, à cause des pertes dans l’ouvrage','Trop fort','Exact'],ok:0,e:'Les pertes de charge augmentent le rabattement au puits, donc l’écart s<sub>w</sub> − s₁ : T = Q ln(r₁/r<sub>w</sub>)/[2π(s<sub>w</sub> − s₁)] est sous-estimée.',i:'Augmentez CQ² et regardez la dernière case.'},
-    {q:'En nappe libre, pourquoi corrige-t-on les rabattements ?',o:['Pour tenir compte des pertes dans le puits','Parce que l’épaisseur saturée diminue près du puits','Pour convertir en charge'],ok:1,e:'La transmissivité n’est pas constante : elle baisse avec la nappe. Avec s<sub>c</sub> = s − s²/(2H), l’équation de Dupuit prend la forme de celle de Thiem.'}],
-  explorer:['En nappe captive, doublez Q : comment changent s<sub>w</sub> et la pente Δs ?','Faites varier R de 200 à 2000 m : T calculée avec P1 et P2 change-t-elle ? Pourquoi R est-il mal connu en pratique ?','En nappe libre avec H = 10 m, augmentez Q : quand la correction de Jacob devient-elle importante ?','Où placer deux piézomètres pour bien mesurer la pente ? Trop près ou trop loin l’un de l’autre ?'],
-  hypo:['Régime permanent ; aquifère homogène, isotrope, horizontal, d’épaisseur constante ; niveau initial horizontal.','Puits totalement pénétrant ; écoulement horizontal (hypothèse de Dupuit) ; aucune surface de suintement le long du puits.','R est imposé : c’est la distance où le rabattement s’annule, pas une propriété de l’aquifère.','Les pertes CQ² ne touchent que le niveau dans le puits, pas l’aquifère.']
+    {q:'On calcule T avec le niveau mesuré dans le puits de pompage et un piézomètre. Le résultat est…',o:['Trop faible, à cause des pertes dans l’ouvrage','Trop fort','Exact'],ok:0,e:'Les pertes de charge augmentent le rabattement au puits, donc l’écart s<sub>w</sub> − s₁, et T = Q ln(r₁/r<sub>w</sub>)/[2π(s<sub>w</sub> − s₁)] est sous-estimée.',i:'Augmentez CQ² et regardez la dernière case.'},
+    {q:'En nappe libre, pourquoi corrige-t-on les rabattements ?',o:['Pour tenir compte des pertes dans le puits','Parce que l’épaisseur saturée diminue près du puits','Pour convertir en charge'],ok:1,e:'La transmissivité n’est pas constante, car elle baisse avec la nappe. Avec s<sub>c</sub> = s − s²/(2H), l’équation de Dupuit prend la forme de celle de Thiem.'}],
+  explorer:['En nappe captive, doublez Q. Comment changent s<sub>w</sub> et la pente Δs ?','Faites varier R de 200 à 2000 m. T calculée avec P1 et P2 change-t-elle ? Pourquoi R est-il mal connu en pratique ?','En nappe libre avec H = 10 m, augmentez Q. Quand la correction de Jacob devient-elle importante ?','Où placer deux piézomètres pour bien mesurer la pente ? Trop près ou trop loin l’un de l’autre ?'],
+  hypo:['Régime permanent ; aquifère homogène, isotrope, horizontal, d’épaisseur constante ; niveau initial horizontal.','Puits totalement pénétrant ; écoulement horizontal (hypothèse de Dupuit) ; aucune surface de suintement le long du puits.','R est imposé. C’est la distance où le rabattement s’annule, pas une propriété de l’aquifère.','Les pertes CQ² ne touchent que le niveau dans le puits, pas l’aquifère.']
 });
 }
 </script>

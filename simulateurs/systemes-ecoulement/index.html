@@ -464,7 +464,7 @@ function type(a,b,S){ /* sommet de départ et vallée d'arrivée : voisins = loc
 const CT={l:['local','var(--water)'],i:['intermédiaire','var(--ok)'],r:['régional','var(--inf)']};
 page({
   fh:430,aria:'Coupe d’un bassin avec équipotentielles et lignes d’écoulement',
-  aide:'Cliquez dans la coupe pour y placer une goutte d’eau : on trace son trajet complet, de la recharge à la résurgence.',
+  aide:'Cliquez dans la coupe pour y placer une goutte d’eau. On trace son trajet complet, de la recharge à la résurgence.',
   clic(x,y,S){S.gx=clamp((x-X0)/(X1-X0),.01,.99);S.gz=clamp((YB-y)/(YB-releve(S)(S.gx)),.02,.98)},
   etat:{gz:.35},
   ctrls:[
@@ -482,12 +482,12 @@ page({
   calc(S){
     coef(S);const plat=S.a===0&&S.p===0;
     const av=plat?null:goutte(S.gx,S.gz,S,1),am=plat?null:goutte(S.gx,S.gz,S,-1);
-    if(plat)return{plat,stats:[['Aucun',''],['—',''],['—',''],['—','']],msgs:[['La nappe est horizontale : pas de gradient, donc pas d’écoulement.']],eqs:[]};
+    if(plat)return{plat,stats:[['Aucun',''],['—',''],['—',''],['—','']],msgs:[['La nappe est horizontale, donc sans gradient ni écoulement.']],eqs:[]};
     const ty=type(am.fin,av.fin,S),t=av.t+am.t,l=av.l+am.l,pr=Math.max(av.prof,am.prof);
     return{av,am,ty,t,l,pr,
       stats:[[CT[ty][0][0].toUpperCase()+CT[ty][0].slice(1),`de ${fix(am.fin*S.L,1)} à ${fix(av.fin*S.L,1)} km`],[dur(t*31557600),'de la recharge à la sortie'],[fix(l/1000,1)+' km','le long du trajet'],[fix(pr,0)+' m','sous le sommet du modèle']],
       msgs:[[ty==='l'?'<b>Système local</b> : l’eau s’infiltre sur une colline et ressort dans la vallée voisine. Trajet court, eau jeune.':ty==='i'?'<b>Système intermédiaire</b> : l’eau passe sous au moins une colline avant de ressortir.':'<b>Système régional</b> : l’eau va de la partie la plus haute à la vallée la plus basse du bassin. Trajet long, eau vieille et souvent plus minéralisée.']],
-      eqs:['La nappe suit le relief : <em>h(x, sommet) = pente + collines</em> ; les côtés et la base sont imperméables.',`Vitesse moyenne de la goutte : <em>${sci(l/t,2)} m/an</em>. La durée est inversement proportionnelle à K et proportionnelle à n<sub>e</sub>.`]};
+      eqs:['La nappe suit le relief, soit <em>h(x, sommet) = pente + collines</em> ; les côtés et la base sont imperméables.',`Vitesse moyenne de la goutte : <em>${sci(l/t,2)} m/an</em>. La durée est inversement proportionnelle à K et proportionnelle à n<sub>e</sub>.`]};
   },
   fig(c,S){
     yt=releve(S);let s='';
@@ -520,9 +520,9 @@ page({
       s:[{n:'Recharge (positif) ou résurgence (négatif)',p,c:'var(--water)'}],v:[{x:c.am.fin*S.L,c:'var(--acc)',lab:'entrée'},{x:c.av.fin*S.L,c:'var(--acc)',lab:'sortie',dy:30}]}},
   quiz:[
     {q:'On augmente la hauteur des collines sans changer la pente. Quel système grandit ?',o:['Le système régional','Les systèmes locaux'],ok:1,e:'Un relief local marqué crée des cellules locales profondes, qui repoussent l’écoulement régional vers le bas ou le font disparaître.'},
-    {q:'Le bassin devient beaucoup moins profond. Qu’arrive-t-il à l’écoulement régional ?',o:['Il disparaît presque','Il se renforce','Il ne change pas'],ok:0,e:'Les cellules locales occupent toute l’épaisseur : il ne reste plus de place sous elles.',i:'Réduisez la profondeur à 100 ou 200 m avec l’exemple « Collines et pente ».'}],
-  explorer:['Quel point du bassin donne l’eau la plus vieille ? La plus jeune ?','Avec une pente simple, combien de systèmes voyez-vous ?','Passez K<sub>h</sub>/K<sub>v</sub> de 1 à 100 : pourquoi les cellules locales deviennent-elles moins profondes ?','Où placeriez-vous un captage d’eau potable : dans une zone de recharge ou de résurgence ?'],
-  hypo:['Régime permanent en 2D ; milieu homogène, anisotrope si K<sub>h</sub> ≠ K<sub>v</sub> ; côtés et base imperméables.','La nappe est une réplique du relief, et sa charge est appliquée au sommet d’un domaine rectangulaire, comme chez Tóth (1962, 1963).','La recharge n’est pas imposée : c’est celle qu’il faut pour maintenir la nappe à ce niveau. Vérifiez qu’elle est réaliste.','Verticales et horizontales ne sont pas à la même échelle ; les équipotentielles et les lignes d’écoulement ne se croisent donc pas à angle droit à l’écran.']
+    {q:'Le bassin devient beaucoup moins profond. Qu’arrive-t-il à l’écoulement régional ?',o:['Il disparaît presque','Il se renforce','Il ne change pas'],ok:0,e:'Les cellules locales occupent toute l’épaisseur, et il ne reste plus de place sous elles.',i:'Réduisez la profondeur à 100 ou 200 m avec l’exemple « Collines et pente ».'}],
+  explorer:['Quel point du bassin donne l’eau la plus vieille ? La plus jeune ?','Avec une pente simple, combien de systèmes voyez-vous ?','Passez K<sub>h</sub>/K<sub>v</sub> de 1 à 100. Pourquoi les cellules locales deviennent-elles moins profondes ?','Où placeriez-vous un captage d’eau potable, dans une zone de recharge ou de résurgence ?'],
+  hypo:['Régime permanent en 2D ; milieu homogène, anisotrope si K<sub>h</sub> ≠ K<sub>v</sub> ; côtés et base imperméables.','La nappe est une réplique du relief, et sa charge est appliquée au sommet d’un domaine rectangulaire, comme chez Tóth (1962, 1963).','La recharge n’est pas imposée. C’est celle qu’il faut pour maintenir la nappe à ce niveau. Vérifiez qu’elle est réaliste.','Verticales et horizontales ne sont pas à la même échelle ; les équipotentielles et les lignes d’écoulement ne se croisent donc pas à angle droit à l’écran.']
 });
 }
 </script>

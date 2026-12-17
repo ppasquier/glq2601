@@ -455,8 +455,8 @@ page({
     return{B,C,a,p,s,E,q,cm,
       stats:[[fix(s)+' m',`dont ${fix(a)} m dans l’aquifère`],[S.Q?fix(S.Q/s,0)+' m²/j':'—','diminue si Q augmente'],[fix(p)+' m',S.Q?fix(100-E,0)+' % du total':''],[S.Q?fix(E,0)+' %':'—','à ce débit']],
       eqs:[`s<sub>w</sub> = BQ + CQ² = <em>${sci(B,3)} × ${fix(S.Q,0)} + ${sci(C,2)} × ${fix(S.Q,0)}² = ${fix(a)} + ${fix(p)} = ${fix(s)} m</em>`,S.Q?`E<sub>w</sub> = 100 · BQ / s<sub>w</sub> = <em>100 × ${fix(a)} / ${fix(s)} = ${fix(E,0)} %</em>`:'',`C en min²/m<sup>5</sup> (tableau de Walton) : <em>${sci(C,2)} × 1440² = ${fix(cm)}</em>`],
-      msgs:[q?(err<2.2?[`Écart moyen de ${fix(err,1)} % : votre droite passe par les mesures. <b>B ≈ ${fix(S.B)} × 10<sup>−3</sup> j/m² et C ≈ ${sci(C,2)} j²/m<sup>5</sup>.</b>`,'bon']:[`<b>Essai mystère :</b> ajustez B (ordonnée à l’origine), puis C (pente) pour faire passer la droite par les points. Écart moyen : ${fix(err,1)} %.`]):null,
-        [`Selon Walton : ${e[0]}.`,e[1]],Y(s)>395&&['Le rabattement dépasse le haut de la pompe : ce débit ne peut pas être maintenu.','warn']]};
+      msgs:[q?(err<2.2?[`Écart moyen de ${fix(err,1)} %. Votre droite passe par les mesures. <b>B ≈ ${fix(S.B)} × 10<sup>−3</sup> j/m² et C ≈ ${sci(C,2)} j²/m<sup>5</sup>.</b>`,'bon']:[`<b>Essai mystère :</b> ajustez B (ordonnée à l’origine), puis C (pente) pour faire passer la droite par les points. Écart moyen : ${fix(err,1)} %.`]):null,
+        [`Selon Walton : ${e[0]}.`,e[1]],Y(s)>395&&['Le rabattement dépasse le haut de la pompe. Ce débit ne peut pas être maintenu.','warn']]};
   },
   fig(c,S){
     const xp=400,rw=26,y0=Y(0),ya=Math.min(Y(c.a),410),yw=Math.min(Y(c.s),410);let s=R(40,50,720,370,'var(--sand)');
@@ -478,7 +478,7 @@ page({
     {q:'On double le débit. Le rabattement dans le puits…',o:['Double','Fait plus que doubler','Ne change pas'],ok:1,e:'Le terme BQ double, mais CQ² quadruple. C’est pourquoi la capacité spécifique diminue avec le débit.'},
     {q:'Un piézomètre placé tout contre la crépine mesurerait quel rabattement ?',o:['s<sub>w</sub> = BQ + CQ²','BQ seulement','CQ² seulement'],ok:1,e:'Il ne voit que la perte de charge dans l’aquifère. Les pertes du puits se produisent au passage de la crépine.'}],
   explorer:['À quel débit le puits « Colmaté » a-t-il une efficacité de 50 % ?','Comparez les puits « Neuf » et « Colmaté » à 500 et à 3000 m³/j. À quel débit voit-on le mieux la différence ?','Lancez un essai mystère et trouvez B et C en moins de cinq essais.','Après une réhabilitation, lequel des deux coefficients devrait changer ?'],
-  hypo:['Équation de Jacob avec un exposant n = 2 pour les pertes du puits.','Chaque palier dure le même temps, et B est évalué pour cette durée : il augmenterait avec un pompage plus long.','États du puits selon les valeurs de C de Walton, en min²/m<sup>5</sup>.','Essais mystères : cinq paliers de 500 à 2500 m³/j, avec une erreur de mesure d’environ 1 %. La forme du cône est schématique.']
+  hypo:['Équation de Jacob avec un exposant n = 2 pour les pertes du puits.','Chaque palier dure le même temps, et B est évalué pour cette durée. Il augmenterait avec un pompage plus long.','États du puits selon les valeurs de C de Walton, en min²/m<sup>5</sup>.','Essais mystères : cinq paliers de 500 à 2500 m³/j, avec une erreur de mesure d’environ 1 %. La forme du cône est schématique.']
 });
 }
 </script>

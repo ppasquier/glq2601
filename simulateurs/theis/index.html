@@ -458,7 +458,7 @@ page({
     return{T,s,t,u,w,k,st,cj,ds,t0,tv,R,q,rms,
       stats:[[fix(st)+' m',`W(u) = ${fix(w)}`],[cj>0?fix(cj)+' m':'sans objet',u<=.01?'approximation valide':'u trop grand'],[sci(u,2),u<=.01?'≤ 0,01':'> 0,01'],[isFinite(e)&&cj>0?fix(Math.abs(e),Math.abs(e)<1?2:1)+' %':'—','par rapport à Theis']],
       eqs:[`u = r²S / (4Tt) = <em>${S.r}² × ${sci(s,2)} / (4 × ${sci(T)} × ${sci(t)} j) = ${sci(u,2)}</em>`,`s = Q/(4πT) · W(u) = <em>${fix(k,3)} × ${fix(w)} = ${fix(st)} m</em>`,`Droite de Cooper-Jacob : Δs = 2,3Q/(4πT) = <em>${fix(ds)} m par cycle log</em>, t₀ = r²S/(2,25T) = <em>${dur(t0*86400)}</em>`,`Rayon d’influence apparent à ce temps : R = √(2,25Tt/S) = <em>${sci(R)} m</em>`],
-      msgs:[q?(rel<.012?[`Très bon ajustement (écart ${fix(rms*100,1)} cm) : T ≈ <b>${sci(T,2)} m²/j</b>, S ≈ <b>${sci(s,2)}</b>. Valeurs vraies : T = ${sci(q.T,3)} m²/j et S = ${sci(q.S,2)}.`,'bon']:[`<b>Essai mystère</b> (Q = ${q.Q} m³/j, r = ${q.r} m) : ajustez d’abord T pour obtenir la bonne pente, puis S pour glisser la courbe vers la gauche ou la droite. Écart moyen : ${fix(rms*100,1)} cm.`]):null,
+      msgs:[q?(rel<.012?[`Très bon ajustement (écart ${fix(rms*100,1)} cm), avec T ≈ <b>${sci(T,2)} m²/j</b>, S ≈ <b>${sci(s,2)}</b>. Valeurs vraies : T = ${sci(q.T,3)} m²/j et S = ${sci(q.S,2)}.`,'bon']:[`<b>Essai mystère</b> (Q = ${q.Q} m³/j, r = ${q.r} m). Ajustez d’abord T pour obtenir la bonne pente, puis S pour glisser la courbe vers la gauche ou la droite. Écart moyen : ${fix(rms*100,1)} cm.`]):null,
         u>.01&&[`À r = ${S.r} m, il faut attendre <b>${dur(tv*86400)}</b> pour que u ≤ 0,01 et que la droite de Cooper-Jacob s’applique.`]]};
   },
   fig(c,S){
@@ -474,16 +474,16 @@ page({
     return s+T(4,36,'s (m)',{s:13,c:'var(--mut)'});
   },
   gtitre:'Rabattement au piézomètre dans le temps',
-  gnote:'La bande verte couvre les temps où u ≤ 0,01 : seuls ces points devraient servir à tracer la droite de Cooper-Jacob. Sur la coupe, les courbes pâles montrent le cône à t/10 et à t/100.',
+  gnote:'La bande verte couvre les temps où u ≤ 0,01. Seuls ces points devraient servir à tracer la droite de Cooper-Jacob. Sur la coupe, les courbes pâles montrent le cône à t/10 et à t/100.',
   chart(c,S){const a=.1,b=10**4.5,p=[],d=[];for(let i=0;i<=110;i++){const m=a*(b/a)**(i/110);p.push([m,th(S.Q,c.T,c.s,S.r,m/1440)])}const mx=rond(Math.max(p[110][1],c.q?Math.max(...c.q.p.map(q=>q[1])):0,.05)*1.02);
     for(let i=0;i<=110;i++){const m=a*(b/a)**(i/110),v=c.k*Math.log(m/1440/c.t0);if(v>=0&&v<=mx)d.push([m,v])}
     const v=c.tv*1440;
     return{h:340,x:{min:a,max:b,log:1,lab:'Temps depuis le début du pompage (min, échelle logarithmique)',court:'t (min)'},y:{min:0,max:mx,inv:1,lab:'Rabattement s (m)',f:v=>fix(v,mx<1?2:1)},b:v<b?[{x0:Math.max(a,v),x1:b,c:'var(--ok)'}]:[],
       s:[{n:'Cooper-Jacob',p:d,c:'var(--inf)',d:'7 5',w:2.2},{n:'Theis',p,c:'var(--water)',w:3},...(c.q?[{n:'Mesures',pts:1,p:c.q.p,c:'var(--ink)',creux:1}]:[])],pt:[{x:c.t*1440,y:c.st,lab:fix(c.st)+' m',dy:-12}]}},
   quiz:[
-    {q:'Sur le graphique semi-log, on augmente S sans toucher à T. Que fait la droite ?',o:['Sa pente change','Elle se déplace vers la droite, sans changer de pente'],ok:1,e:'La pente 2,3Q/(4πT) ne dépend pas de S. Un S plus grand retarde seulement la réponse : t₀ augmente.'},
-    {q:'Dans un essai, quels points faut-il écarter pour la méthode de Cooper-Jacob ?',o:['Les premiers, où u > 0,01','Les derniers, où u < 0,01'],ok:0,e:'L’approximation tronque la série de W(u) : elle n’est bonne que si u est petit, donc après un temps assez long ou près du puits.'}],
-  explorer:['Doublez Q : comment changent le rabattement et le rayon d’influence apparent ?','Triplez r : par combien le temps à attendre avant d’utiliser Cooper-Jacob est-il multiplié ?','Réglez S à 0,1 comme pour une nappe libre : pourquoi l’essai doit-il durer beaucoup plus longtemps ?','Faites un essai mystère à la main : lisez Δs et t₀ sur les points, calculez T et S, puis vérifiez avec les curseurs.'],
+    {q:'Sur le graphique semi-log, on augmente S sans toucher à T. Que fait la droite ?',o:['Sa pente change','Elle se déplace vers la droite, sans changer de pente'],ok:1,e:'La pente 2,3Q/(4πT) ne dépend pas de S. Un S plus grand retarde seulement la réponse, et t₀ augmente.'},
+    {q:'Dans un essai, quels points faut-il écarter pour la méthode de Cooper-Jacob ?',o:['Les premiers, où u > 0,01','Les derniers, où u < 0,01'],ok:0,e:'L’approximation tronque la série de W(u). Elle n’est bonne que si u est petit, donc après un temps assez long ou près du puits.'}],
+  explorer:['Doublez Q. Comment changent le rabattement et le rayon d’influence apparent ?','Triplez r. Par combien le temps à attendre avant d’utiliser Cooper-Jacob est-il multiplié ?','Réglez S à 0,1 comme pour une nappe libre. Pourquoi l’essai doit-il durer beaucoup plus longtemps ?','Faites un essai mystère à la main. Lisez Δs et t₀ sur les points, calculez T et S, puis vérifiez avec les curseurs.'],
   hypo:['Hypothèses de Theis : nappe captive horizontale, infinie, homogène et isotrope, d’épaisseur constante ; puits totalement pénétrant et de diamètre négligeable ; débit constant.','L’eau vient seulement de l’emmagasinement, libéré instantanément.','Le niveau dans le puits est calculé à 1 m de son axe, sans pertes de charge dans l’ouvrage.','Essais mystères : mesures de 0,5 min à 48 h, avec un bruit de quelques millimètres. Les valeurs vraies s’affichent quand l’ajustement est bon.']
 });
 }

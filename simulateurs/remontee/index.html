@@ -468,9 +468,9 @@ page({
       eqs:[`s’ = Q/(4πT) · [W(u) − W(u’)] = <em>${fix(S.Q/(4*Math.PI*T),3)} × [${fix(W(r*r*s/(4*T*t)))} − ${fix(W(up))}] = ${fix(sr)} m</em>`,
         `Cooper-Jacob : s’ ≈ 2,3Q/(4πT) · log(t/t’) = <em>${fix(ds)} × log(${loc(rt,3)})${S.rap<1?` + ${fix(ds)} × log(${fix(S.rap)})`:''} = ${fix(cj)} m</em>`,
         `T = 2,3Q / (4π Δs’) = <em>2,3 × ${S.Q} / (4π × ${fix(ds)}) = ${sci(T)} m²/j</em>`,
-        S.rap<1?`La droite coupe s’ = 0 en t/t’ = S/S’ = <em>${fix(1/S.rap)}</em>, et non en 1.`:'La droite passe par (t/t’ = 1, s’ = 0) : S ne peut pas être déterminé par cette méthode.'],
-      msgs:[q?(rel<.03?[`Très bon ajustement (écart ${fix(rms*100,1)} cm) : T ≈ <b>${sci(T,2)} m²/j</b>${S.rap<1?`, S/S’ ≈ ${fix(1/S.rap)}`:''}. Valeurs vraies : T = ${sci(q.T,3)} m²/j, S’/S = ${fix(q.rap)}.`,'bon']:[`<b>Essai mystère</b> (Q = ${q.Q} m³/j, pompage de ${q.tp} h) : seules les mesures de remontée dans le puits sont connues. Réglez T pour obtenir la pente, puis S’/S pour décaler la droite. Écart moyen : ${fix(rms*100,1)} cm.`]):null,
-        up>.01&&[`u’ > 0,01 : à r = ${r<.2?'0,15':loc(r,2)} m, il faut attendre t’ ≥ <b>${hres(tv)}</b> pour que la droite s’applique.`,'warn']]};
+        S.rap<1?`La droite coupe s’ = 0 en t/t’ = S/S’ = <em>${fix(1/S.rap)}</em>, et non en 1.`:'La droite passe par (t/t’ = 1, s’ = 0), donc S ne peut pas être déterminé par cette méthode.'],
+      msgs:[q?(rel<.03?[`Très bon ajustement (écart ${fix(rms*100,1)} cm), avec T ≈ <b>${sci(T,2)} m²/j</b>${S.rap<1?`, S/S’ ≈ ${fix(1/S.rap)}`:''}. Valeurs vraies : T = ${sci(q.T,3)} m²/j, S’/S = ${fix(q.rap)}.`,'bon']:[`<b>Essai mystère</b> (Q = ${q.Q} m³/j, pompage de ${q.tp} h). Seules les mesures de remontée dans le puits sont connues. Réglez T pour obtenir la pente, puis S’/S pour décaler la droite. Écart moyen : ${fix(rms*100,1)} cm.`]):null,
+        up>.01&&[`u’ > 0,01. À r = ${r<.2?'0,15':loc(r,2)} m, il faut attendre t’ ≥ <b>${hres(tv)}</b> pour que la droite s’applique.`,'warn']]};
   },
   fig(c,S){
     const rm=Math.max(c.r*1.35,150),sm=rond(Math.max(thR(S.Q,c.T,c.s,1,c.tp)*1.02,.2)),X=r=>400+r/rm*360,Y=v=>70+clamp(v/sm,-.15,1.04)*150;
@@ -505,9 +505,9 @@ page({
       pt:c.rt<=xm?[{x:c.rt,y:c.sr,lab:fix(c.sr)+' m',dy:-12}]:[]}},
   quiz:[
     {q:'Pourquoi la méthode de la remontée convient-elle au puits de pompage lui-même ?',o:['Le puits est plus précis qu’un piézomètre','Le résultat ne dépend pas de la distance r, et la pompe arrêtée ne crée plus de pertes dans l’ouvrage','La remontée est plus rapide au puits'],ok:1,e:'Dans s’ ≈ 2,3Q/(4πT) · log(t/t’), r a disparu. Et sans débit, les pertes de charge dans le puits sont nulles.'},
-    {q:'La droite de s’ selon t/t’ coupe l’axe s’ = 0 en t/t’ = 1,5. Que conclure ?',o:['T est mal estimée','S’ est plus petit que S : S/S’ ≈ 1,5','L’essai a été trop court'],ok:1,e:'Si S’ = S, la droite passe par t/t’ = 1. Un rebond élastique incomplet donne S’ < S et déplace l’intersection en S/S’.',i:'Réglez S’/S à 0,65 et regardez où la droite coupe s’ = 0.'}],
-  explorer:['Doublez la durée du pompage : la pente Δs’ change-t-elle ?','Mesurez au puits (r = 0,15 m), puis à 100 m : les droites sont-elles différentes aux grands t/t’ ?','Faites un essai mystère : lisez Δs’ sur un cycle et calculez T à la main, avant de régler le curseur.','Pourquoi les tout premiers points après l’arrêt (petits t’, grands t/t’) s’écartent-ils de la droite à 100 m ?'],
-  hypo:['Hypothèses de Theis : nappe captive infinie, homogène et isotrope ; puits totalement pénétrant ; débit constant pendant t<sub>p</sub>.','Remontée par superposition temporelle : le pompage +Q continue et un puits fictif injecte −Q depuis l’arrêt.','S’ est le coefficient d’emmagasinement en remontée ; S’ = S pour un aquifère élastique.','Au puits, le niveau est calculé à r = 0,15 m. Les mesures des essais mystères ont un bruit de quelques millimètres.']
+    {q:'La droite de s’ selon t/t’ coupe l’axe s’ = 0 en t/t’ = 1,5. Que conclure ?',o:['T est mal estimée','S’ est plus petit que S, avec S/S’ ≈ 1,5','L’essai a été trop court'],ok:1,e:'Si S’ = S, la droite passe par t/t’ = 1. Un rebond élastique incomplet donne S’ < S et déplace l’intersection en S/S’.',i:'Réglez S’/S à 0,65 et regardez où la droite coupe s’ = 0.'}],
+  explorer:['Doublez la durée du pompage. La pente Δs’ change-t-elle ?','Mesurez au puits (r = 0,15 m), puis à 100 m. Les droites sont-elles différentes aux grands t/t’ ?','Faites un essai mystère. Lisez Δs’ sur un cycle et calculez T à la main, avant de régler le curseur.','Pourquoi les tout premiers points après l’arrêt (petits t’, grands t/t’) s’écartent-ils de la droite à 100 m ?'],
+  hypo:['Hypothèses de Theis : nappe captive infinie, homogène et isotrope ; puits totalement pénétrant ; débit constant pendant t<sub>p</sub>.','Remontée par superposition temporelle, où le pompage +Q continue et un puits fictif injecte −Q depuis l’arrêt.','S’ est le coefficient d’emmagasinement en remontée ; S’ = S pour un aquifère élastique.','Au puits, le niveau est calculé à r = 0,15 m. Les mesures des essais mystères ont un bruit de quelques millimètres.']
 });
 }
 </script>

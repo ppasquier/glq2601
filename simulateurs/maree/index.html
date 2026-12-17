@@ -453,7 +453,7 @@ page({
     return{T,s,x,k,r,tl,x1,f,hx:S.h0*r,
       stats:[[S.h0*r<.01?sci(S.h0*r*1000,2)+' mm':fix(S.h0*r)+' m','de part et d’autre de la moyenne'],[r>=.001?fix(r*100,1)+' %':'< 0,1 %','h<sub>x</sub> / h₀'],[dur(tl*3600),fix(tl/S.P,2)+' période'],[sci(x1,2)+' m','au-delà, la marée est imperceptible']],
       eqs:[`h<sub>x</sub> = h₀ · exp(−x·√(πS / (t₀T))) = <em>${fix(S.h0,1)} × exp(−${fix(k*x)}) = ${sci(S.h0*r,2)} m</em>`,`t<sub>L</sub> = x·√(t₀S / (4πT)) = <em>${dur(tl*3600)}</em>`,`Les deux ne dépendent que de la diffusivité T/S = <em>${sci(T*24/s,2)} m²/j</em>`],
-      msgs:[S.h0*r<.01?['L’oscillation au piézomètre est inférieure à 1 cm : elle serait difficile à distinguer du bruit.','warn']:[`En mesurant h<sub>x</sub> ou t<sub>L</sub> ici, on pourrait estimer T/S : c’est un « essai » gratuit, réalisé par la mer.`],
+      msgs:[S.h0*r<.01?['L’oscillation au piézomètre est inférieure à 1 cm. Elle serait difficile à distinguer du bruit.','warn']:[`En mesurant h<sub>x</sub> ou t<sub>L</sub> ici, on pourrait estimer T/S. C’est un « essai » gratuit, réalisé par la mer.`],
         S.ls>-1.5&&S.h0>1.5&&['Nappe libre : la solution suppose une oscillation petite devant l’épaisseur saturée. Avec une forte marée, c’est une approximation.']]};
   },
   fig(c,S){
@@ -478,9 +478,9 @@ page({
       s:[{n:'Mer',p:g(0),c:'var(--mut)',d:'6 4'},{n:'Piézomètre',p:g(c.x),c:'var(--water)',w:3}],pt:[{x:S.t*S.P/u,y:c.f(c.x,S.t),lab:fix(c.f(c.x,S.t))+' m'}],
       v:[{x:S.P/4/u,c:'var(--mut)',lab:'marée haute'},...(c.hx>.03&&S.P/4+c.tl<2*S.P?[{x:(S.P/4+c.tl)/u,c:'var(--water)',lab:'haute au piézomètre',dy:30}]:[])]}},
   quiz:[
-    {q:'Dans quelle nappe la marée se fait-elle sentir le plus loin de la côte ?',o:['La nappe libre','La nappe captive','Pareil si T est la même'],ok:1,e:'S est environ mille fois plus petit en nappe captive : T/S est plus grande et l’onde s’amortit beaucoup moins vite.'},
-    {q:'Laquelle de ces ondes pénètre le plus loin ?',o:['La marée de 12,4 h','Le cycle de 14 jours (vives-eaux et mortes-eaux)'],ok:1,e:'L’amortissement varie en 1/√t₀ : les variations lentes vont plus loin. L’aquifère est un filtre passe-bas.',i:'Faites varier la période t₀.'}],
-  explorer:['À 300 m de la côte, on mesure un retard de 1 h pour une marée de 12,4 h. Que vaut T/S ?','Vérifiez que ln(h₀/h<sub>x</sub>) = 2π·t<sub>L</sub>/t₀, peu importe T et S.','Passez de « Captive » à « Libre » : par combien la distance à 1 % est-elle divisée ?','À quelle distance la nappe est-elle haute pendant que la mer est basse ?'],
+    {q:'Dans quelle nappe la marée se fait-elle sentir le plus loin de la côte ?',o:['La nappe libre','La nappe captive','Pareil si T est la même'],ok:1,e:'S est environ mille fois plus petit en nappe captive, donc T/S est plus grande et l’onde s’amortit beaucoup moins vite.'},
+    {q:'Laquelle de ces ondes pénètre le plus loin ?',o:['La marée de 12,4 h','Le cycle de 14 jours (vives-eaux et mortes-eaux)'],ok:1,e:'L’amortissement varie en 1/√t₀, donc les variations lentes vont plus loin. L’aquifère est un filtre passe-bas.',i:'Faites varier la période t₀.'}],
+  explorer:['À 300 m de la côte, on mesure un retard de 1 h pour une marée de 12,4 h. Que vaut T/S ?','Vérifiez que ln(h₀/h<sub>x</sub>) = 2π·t<sub>L</sub>/t₀, peu importe T et S.','Passez de « Captive » à « Libre ». Par combien la distance à 1 % est-elle divisée ?','À quelle distance la nappe est-elle haute pendant que la mer est basse ?'],
   hypo:['Aquifère homogène d’épaisseur constante, en contact direct avec la mer en x = 0 ; écoulement 1D perpendiculaire à la côte.','Marée sinusoïdale établie depuis longtemps. Une vraie marée additionne plusieurs périodes.','On néglige la surcharge transmise par le fond marin (efficacité de marée) et l’écart de densité entre eau douce et eau salée.','Équations de la section 5.10 du synopsis.']
 });
 }

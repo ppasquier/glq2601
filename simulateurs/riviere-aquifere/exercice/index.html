@@ -225,14 +225,14 @@ button[aria-pressed=true],#mats button[aria-pressed=true],.chips button[aria-pre
 <details><summary>Hypothèses du modèle</summary><ul>
 <li>Paramètres de l'exercice : averse de 40 mm/j pendant 2 jours à partir du jour 2, I/P = 40 % ; sable moyen (K = 10⁻⁴ m/s, nₑ = 0,20) ; conductance du lit C = 20 m/j ; ET maximale de la nappe 3 mm/j.</li>
 <li>Vallée symétrique : la ligne de partage des eaux souterraines est à L = 150 m de chaque rive (flux nul). La coupe montre les 80 premiers mètres d'une rive.</li>
-<li>Aquifère libre, homogène et isotrope. Équation de Boussinesq (Dupuit) non linéaire : nₑ ∂h/∂t = ∂/∂x [K·(h + b) ∂h/∂x] + I − ET<sub>g</sub>, avec b = 10 m d'épaisseur saturée sous le plan de référence. Pas d'écoulement vertical : les piézomètres lisent la nappe.</li>
+<li>Aquifère libre, homogène et isotrope. Équation de Boussinesq (Dupuit) non linéaire : nₑ ∂h/∂t = ∂/∂x [K·(h + b) ∂h/∂x] + I − ET<sub>g</sub>, avec b = 10 m d'épaisseur saturée sous le plan de référence. Pas d'écoulement vertical, donc les piézomètres lisent la nappe.</li>
 <li>Rive : condition de Cauchy (lit semi-perméable). Le débit échangé par mètre de rive vaut C·(h<sub>rive</sub> − h<sub>rivière</sub>), où C = K<sub>lit</sub>·w / e combine la conductivité, la largeur mouillée et l'épaisseur des sédiments du lit. Un C très grand redonne une nappe au niveau de la rivière.</li>
 <li>Recharge : la fraction I/P de la pluie atteint la nappe immédiatement et uniformément ; le reste ruisselle. Pas de transit dans la zone non saturée.</li>
 <li>ET de la nappe (E<sub>g</sub> + T<sub>g</sub>) : ET<sub>g</sub> = ET<sub>max</sub>·(1 − d/d<sub>ext</sub>) quand la profondeur de la nappe d est inférieure à la profondeur d'extinction d<sub>ext</sub> = 2,5 m, nulle au-delà. Elle agit donc surtout près de la rivière, où la nappe est proche du sol. L'ET de la pluie interceptée n'est pas modélisée.</li>
 <li>Ruissellement : 6 km² de vallée et 40 km² en amont, chacun par un réservoir linéaire (1 j et 2 j). Le niveau de la rivière suit ce débit de crue par une courbe de tarage h = 0,2 + 0,3·Q<sup>0,6</sup> (m, m³/s) ; les échanges avec l'aquifère ne le modifient pas.</li>
 <li>Au départ, la nappe est en équilibre avec une recharge moyenne de 200 mm/an, l'ET et la rivière à l'étiage ; ensuite, il ne pleut que pendant l'averse.</li>
 <li>Calcul : différences finies (Δx = 2,5 m, volumes finis aux nœuds), Euler implicite (Δt = 0,02 j) et itérations de Picard pour T = K·(h + b). En mode linéaire, le modèle reproduit la solution de Cooper et Rorabaugh (1963) pour une onde de crue dans un aquifère semi-infini, avec un écart maximal de 0,15 % du débit de pointe.</li>
-<li>Le coefficient de récession a ≈ π²·K·b / (4·nₑ·L²) est celui du modèle linéarisé sans colmatage ni ET : c'est un ordre de grandeur.</li>
+<li>Le coefficient de récession a ≈ π²·K·b / (4·nₑ·L²) est celui du modèle linéarisé sans colmatage ni ET. C'est un ordre de grandeur.</li>
 </ul></details>
 </div></section>
 </main>
@@ -443,14 +443,14 @@ const dir=G=>G>=0?0:1;
 const SENS=['De l\'aquifère vers la rivière (rivière effluente)','De la rivière vers l\'aquifère (rivière influente)','Il n\'y a pas d\'écoulement'];
 const rise=(f,x)=>hAt(sim,f,x)-hAt(sim,{h:sim.h0},x);
 const STEPS=[
- {nm:'Avant la crue',t:1,q:'Il ne pleut pas depuis longtemps. Comparez h<sub>rivière</sub> et h au piézomètre P₁ : dans quel sens l\'eau s\'écoule-t-elle à la rive ?',opts:SENS,ans:f=>dir(f.G),
-  why:f=>`P₁ est ${loc(hAt(sim,f,5)-f.Hr,2)} m plus haut que la rivière : la nappe s'écoule vers la rivière et la soutient. C'est le débit de base Q<sub>g</sub> = ${loc(f.G,3)} m³/s, la seule eau dans la rivière par temps sec.`},
+ {nm:'Avant la crue',t:1,q:'Il ne pleut pas depuis longtemps. Comparez h<sub>rivière</sub> et h au piézomètre P₁. Dans quel sens l\'eau s\'écoule-t-elle à la rive ?',opts:SENS,ans:f=>dir(f.G),
+  why:f=>`P₁ est ${loc(hAt(sim,f,5)-f.Hr,2)} m plus haut que la rivière, donc la nappe s'écoule vers la rivière et la soutient. C'est le débit de base Q<sub>g</sub> = ${loc(f.G,3)} m³/s, la seule eau dans la rivière par temps sec.`},
  {nm:'Montée de la crue',t:tMin,q:'L\'averse a commencé et la rivière monte vite. Dans quel sens l\'eau s\'écoule-t-elle maintenant à la rive ?',opts:SENS,ans:f=>dir(f.G),
-  why:f=>`La rivière monte plus vite que la nappe : elle est maintenant ${loc(f.Hr-hAt(sim,f,5),2)} m plus haute que P₁. Le gradient s'inverse et la rivière perd de l'eau vers l'aquifère (Q<sub>g</sub> = ${loc(f.G,3)} m³/s). C'est la situation « water table when stream is influent » de la diapo 24.`},
+  why:f=>`La rivière monte plus vite que la nappe. Elle est maintenant ${loc(f.Hr-hAt(sim,f,5),2)} m plus haute que P₁. Le gradient s'inverse et la rivière perd de l'eau vers l'aquifère (Q<sub>g</sub> = ${loc(f.G,3)} m³/s). C'est la situation « water table when stream is influent » de la diapo 24.`},
  {nm:'Pic de crue',t:tPk,q:'Pendant la montée, la rivière a cédé de l\'eau à l\'aquifère. Où est passée cette eau ?',opts:['Elle est emmagasinée dans les rives, surtout autour de P₁ et P₂','Elle s\'est évaporée','Elle a rejoint la ligne de partage, à 150 m de la rive'],ans:()=>0,
-  why:f=>`Elle est stockée dans les rives (« bank storage », diapo 24). Depuis t = 0, la nappe a monté de ${loc(rise(f,5),2)} m à P₁, ${loc(rise(f,20),2)} m à P₂ et ${loc(rise(f,50),2)} m à P₃ : l'onde de crue s'amortit vite en s'éloignant de la rive. Plus loin, la hausse vient surtout de l'infiltration efficace I.`},
+  why:f=>`Elle est stockée dans les rives (« bank storage », diapo 24). Depuis t = 0, la nappe a monté de ${loc(rise(f,5),2)} m à P₁, ${loc(rise(f,20),2)} m à P₂ et ${loc(rise(f,50),2)} m à P₃. L'onde de crue s'amortit vite en s'éloignant de la rive. Plus loin, la hausse vient surtout de l'infiltration efficace I.`},
  {nm:'Récession',t:20,q:'La crue est passée. Comparé au jour 1, le débit de base Q<sub>g</sub> au jour 20 est…',opts:['Plus grand','À peu près le même','Plus petit'],ans:f=>{const r=f.G/F(1).G;return r>1.1?0:r>0.9?1:2},
-  why:f=>`Q<sub>g</sub> vaut ${loc(f.G,3)} m³/s au jour 20 contre ${loc(F(1).G,3)} m³/s au jour 1. `+(f.G>F(1).G?`L'aquifère a été rechargé par l'infiltration efficace et par les rives ; il se vidange maintenant lentement vers la rivière, avec Q<sub>g</sub>(t) ≈ Q<sub>g0</sub>·e<sup>−at</sup> et a ≈ ${loc(sim.a,3)} j⁻¹ (diapo 47). L'ET de la nappe (${loc(f.ET,2)} mm/j en moyenne) accélère un peu cette baisse.`:`La recharge de l'averse est déjà repartie, et l'ET de la nappe (${loc(f.ET,2)} mm/j en moyenne) continue de prélever de l'eau près de la rivière : le débit de base baisse.`)},
+  why:f=>`Q<sub>g</sub> vaut ${loc(f.G,3)} m³/s au jour 20 contre ${loc(F(1).G,3)} m³/s au jour 1. `+(f.G>F(1).G?`L'aquifère a été rechargé par l'infiltration efficace et par les rives ; il se vidange maintenant lentement vers la rivière, avec Q<sub>g</sub>(t) ≈ Q<sub>g0</sub>·e<sup>−at</sup> et a ≈ ${loc(sim.a,3)} j⁻¹ (diapo 47). L'ET de la nappe (${loc(f.ET,2)} mm/j en moyenne) accélère un peu cette baisse.`:`La recharge de l'averse est déjà repartie, et l'ET de la nappe (${loc(f.ET,2)} mm/j en moyenne) continue de prélever de l'eau près de la rivière, et le débit de base baisse.`)},
 ];
 let cur=0;const got=STEPS.map(()=>null);
 function tableau(f){$('pts').innerHTML=[['Rivière',0,f.Hr],['Nappe à la rive',0,f.h[0]],...PZ.map(([n,x])=>[n,x,hAt(sim,f,x)])].map(([n,x,h])=>`<tr><td>${n}</td><td>${x} m</td><td>${loc(h,2)} m</td><td>${n!='Rivière'?(h-f.Hr>=0?'+':'')+loc(h-f.Hr,2)+' m':'—'}</td></tr>`).join('')}
@@ -464,7 +464,7 @@ function render(){
     const st=$('state');st.hidden=false;st.className='state '+(f.G>=0?'eff':'inf');st.textContent='t = 30 j · '+stateText(f.G);
     const n=got.filter((g,i)=>g===STEPS[i].ans(F(STEPS[i].t))).length;
     $('q').innerHTML=`<h2>Bilan</h2><p><b>${n} bonne${n>1?'s':''} réponse${n>1?'s':''} sur ${STEPS.length}.</b></p>
-<p>Pourquoi le débit de base d'un bassin versant change-t-il dans le temps (diapo 2) ? Parce qu'il est la vidange de l'aquifère : chaque crue le recharge, par l'infiltration efficace et par les rives, puis Q<sub>g</sub> décroît pendant la récession jusqu'à la prochaine recharge.</p>
+<p>Pourquoi le débit de base d'un bassin versant change-t-il dans le temps (diapo 2) ? Parce qu'il est la vidange de l'aquifère. Chaque crue le recharge, par l'infiltration efficace et par les rives, puis Q<sub>g</sub> décroît pendant la récession jusqu'à la prochaine recharge.</p>
 <p>Sur l'hydrogramme complet, repérez la montée où Q<sub>g</sub> devient négatif, le pic, et la longue récession où Q<sub>g</sub> reste plus haut qu'avant la crue.</p>
 <div class="row"><button id="again" class="main">Recommencer</button></div>`;
     $('again').onclick=()=>{got.fill(null);cur=0;render()};return;
